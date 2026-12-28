@@ -2,7 +2,9 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Mi Finanzas 2027</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -20,9 +22,18 @@
       --indigo: #818cf8;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 14px; overflow-x: hidden; }
-    body { padding-bottom: 84px; }
-    header { position: sticky; top: 0; z-index: 30; background: rgba(2,6,23,.94); border-bottom: 1px solid var(--border); padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px; overflow-x: hidden;
+    }
+    body { padding-bottom: 92px; }
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(2,6,23,.96); border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
     header h1 { margin: 0; font-size: 16px; font-weight: 700; }
     header h1 span { color: var(--emerald); }
     header p { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
@@ -34,8 +45,12 @@
     .btn-sky { background: var(--sky); }
     .btn-amber { background: var(--amber); }
     .btn-indigo { background: var(--indigo); color: #fff; }
-    main { max-width: 760px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 14px; }
-    section.hidden { display: none; }
+    main { max-width: 760px; margin: 0 auto; padding: 14px; }
+
+    /* Clave: solo la sección activa se muestra */
+    .tab-panel { display: none !important; flex-direction: column; gap: 12px; }
+    .tab-panel.is-active { display: flex !important; }
+
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
     .kpi-label { font-size: 10px; text-transform: uppercase; color: var(--muted); letter-spacing: .04em; }
@@ -58,8 +73,18 @@
     .chart-box { position: relative; height: 210px; width: 100%; }
     .sim-box { border-radius: 12px; padding: 12px; font-size: 12px; border: 1px solid var(--border); }
     .sim-box.hidden { display: none; }
-    nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: rgba(2,6,23,.96); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(6, 1fr); padding: 6px 2px 10px; }
-    .tab-btn { background: transparent; border: 0; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; padding: 4px 2px; cursor: pointer; }
+    nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 999;
+      background: rgba(2,6,23,.98); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+      padding: 6px 2px calc(10px + env(safe-area-inset-bottom));
+      touch-action: manipulation;
+    }
+    .tab-btn {
+      background: transparent; border: 0; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; font-size: 10px; padding: 6px 2px; min-height: 44px; cursor: pointer;
+    }
     .tab-btn.active { color: var(--emerald); font-weight: 700; }
     @media (min-width: 700px) { .grid-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
   </style>
@@ -68,16 +93,16 @@
   <header>
     <div>
       <h1>Mi Finanzas <span>2027</span></h1>
-      <p>Opción A · Ripley cierra en Mar · Meta S/ 38,315.28</p>
+      <p id="sub-estado">Resumen · Ripley Mar · Meta S/ 38,315.28</p>
     </div>
     <div class="hdr-actions">
-      <button class="btn-sm" onclick="exportJSON()">JSON</button>
-      <button class="btn-sm btn-danger" onclick="resetData()">Reiniciar</button>
+      <button type="button" class="btn-sm" onclick="exportJSON()">JSON</button>
+      <button type="button" class="btn-sm btn-danger" onclick="resetData()">Reiniciar</button>
     </div>
   </header>
 
   <main>
-    <section id="tab-resumen" style="display:flex;flex-direction:column;gap:12px;">
+    <section id="tab-resumen" class="tab-panel is-active">
       <div class="grid-2">
         <div class="card"><span class="kpi-label">Ahorro Acumulado</span><span id="kpi-ahorro-total" class="kpi-val emerald">S/ 0.00</span><span id="kpi-meta-sub" class="kpi-sub">0%</span></div>
         <div class="card"><span class="kpi-label">Flujo Mes</span><span id="kpi-flujo-mes" class="kpi-val sky">S/ 0.00</span><span id="kpi-flujo-sub" class="kpi-sub">Ing vs Gas</span></div>
@@ -101,14 +126,14 @@
       </div>
     </section>
 
-    <section id="tab-ingresos" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+    <section id="tab-ingresos" class="tab-panel">
       <div class="card">
         <h2>Sueldo Fijo y Saldo Base</h2>
         <div class="field-grid">
           <div><label class="kpi-sub">Sueldo neto (S/)</label><input id="cfg-sueldo" type="number" step="0.01" /></div>
           <div><label class="kpi-sub">Saldo inicial (S/)</label><input id="cfg-saldo" type="number" step="0.01" /></div>
         </div>
-        <button class="btn-primary" onclick="guardarConfigBase()">Actualizar Base</button>
+        <button type="button" class="btn-primary" onclick="guardarConfigBase()">Actualizar Base</button>
       </div>
 
       <div class="card">
@@ -117,7 +142,7 @@
           <div><label class="kpi-sub">Soaint (S/)</label><input id="cfg-soaint" type="number" step="0.01" /></div>
           <div><label class="kpi-sub">Liquidación (S/)</label><input id="cfg-liq" type="number" step="0.01" /></div>
         </div>
-        <button class="btn-primary btn-sky" onclick="guardarCierreEnero()">Guardar Cierre Enero</button>
+        <button type="button" class="btn-primary btn-sky" onclick="guardarCierreEnero()">Guardar Cierre Enero</button>
       </div>
 
       <div class="card">
@@ -138,7 +163,7 @@
       <div class="card"><h2>Plan Enero (Tarjetas + Coach S/ 650)</h2><div id="lista-plan-ene" style="display:flex;flex-direction:column;gap:8px;"></div></div>
     </section>
 
-    <section id="tab-movimientos" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+    <section id="tab-movimientos" class="tab-panel">
       <div class="card">
         <h2>Registrar Gasto o Ingreso</h2>
         <form id="form-mov" style="display:flex;flex-direction:column;gap:8px;">
@@ -186,7 +211,7 @@
       </div>
     </section>
 
-    <section id="tab-tarjetas" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+    <section id="tab-tarjetas" class="tab-panel">
       <div class="card">
         <h2>Conciliación vs. Estado de Cuenta</h2>
         <p class="muted">Ripley: apoyo familiar hasta feb; cierre a tu cargo solo en mar (S/ 732.03).</p>
@@ -194,9 +219,9 @@
       </div>
     </section>
 
-    <section id="tab-recordatorios" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+    <section id="tab-recordatorios" class="tab-panel">
       <div class="card">
-        <div class="row-between"><h2>Recordatorios</h2><button class="btn-sm" style="background:var(--sky);color:#020617;border:0;" onclick="exportICS()">Apple (.ics)</button></div>
+        <div class="row-between"><h2>Recordatorios</h2><button type="button" class="btn-sm" style="background:var(--sky);color:#020617;border:0;" onclick="exportICS()">Apple (.ics)</button></div>
         <div id="lista-recordatorios" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
       <div class="card">
@@ -212,25 +237,25 @@
       </div>
     </section>
 
-    <section id="tab-asesor" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+    <section id="tab-asesor" class="tab-panel">
       <div class="card">
         <h2>Asesor de Imprevistos y Escapadas</h2>
         <p class="muted">Simula viajes, escapadas o compras extra frente a tu meta de S/ 38,315.28.</p>
         <input id="sim-nombre" type="text" placeholder="Ej. Escapada a Paracas / Llantas" />
         <input id="sim-monto" type="number" step="0.01" placeholder="Costo (S/)" />
-        <button class="btn-primary btn-sky" onclick="simularImprevisto()">Evaluar Impacto</button>
+        <button type="button" class="btn-primary btn-sky" onclick="simularImprevisto()">Evaluar Impacto</button>
         <div id="sim-resultado" class="sim-box hidden"></div>
       </div>
     </section>
   </main>
 
-  <nav>
-    <button class="tab-btn active" id="btn-resumen" onclick="switchTab('resumen')"><span>📊</span><span>Resumen</span></button>
-    <button class="tab-btn" id="btn-ingresos" onclick="switchTab('ingresos')"><span>💼</span><span>Plan</span></button>
-    <button class="tab-btn" id="btn-movimientos" onclick="switchTab('movimientos')"><span>💸</span><span>Movs</span></button>
-    <button class="tab-btn" id="btn-tarjetas" onclick="switchTab('tarjetas')"><span>💳</span><span>TC</span></button>
-    <button class="tab-btn" id="btn-recordatorios" onclick="switchTab('recordatorios')"><span>🔔</span><span>Alertas</span></button>
-    <button class="tab-btn" id="btn-asesor" onclick="switchTab('asesor')"><span>🧠</span><span>Asesor</span></button>
+  <nav id="bottom-nav">
+    <button type="button" class="tab-btn active" data-tab="resumen"><span>📊</span><span>Resumen</span></button>
+    <button type="button" class="tab-btn" data-tab="ingresos"><span>💼</span><span>Plan</span></button>
+    <button type="button" class="tab-btn" data-tab="movimientos"><span>💸</span><span>Movs</span></button>
+    <button type="button" class="tab-btn" data-tab="tarjetas"><span>💳</span><span>TC</span></button>
+    <button type="button" class="tab-btn" data-tab="recordatorios"><span>🔔</span><span>Alertas</span></button>
+    <button type="button" class="tab-btn" data-tab="asesor"><span>🧠</span><span>Asesor</span></button>
   </nav>
 
   <script>
@@ -278,12 +303,32 @@
     function exportJSON() { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" })); a.download = "mi_finanzas_2027.json"; a.click(); }
     const fmt = (n) => "S/ " + Number(n || 0).toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+    const TAB_LABELS = {
+      resumen: "Resumen",
+      ingresos: "Plan",
+      movimientos: "Movimientos",
+      tarjetas: "Tarjetas",
+      recordatorios: "Alertas",
+      asesor: "Asesor"
+    };
+
     function switchTab(tab) {
-      document.querySelectorAll("main > section").forEach(s => s.classList.add("hidden"));
-      document.getElementById("tab-" + tab).classList.remove("hidden");
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById("btn-" + tab).classList.add("active");
+      if (!TAB_LABELS[tab]) return;
+      document.querySelectorAll("main > section.tab-panel").forEach(s => s.classList.remove("is-active"));
+      const target = document.getElementById("tab-" + tab);
+      if (target) target.classList.add("is-active");
+
+      document.querySelectorAll("#bottom-nav .tab-btn").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-tab") === tab);
+      });
+
+      const sub = document.getElementById("sub-estado");
+      if (sub) sub.textContent = `${TAB_LABELS[tab]} · Ripley Mar · Meta S/ 38,315.28`;
+
+      window.scrollTo(0, 0);
+      if (tab === "resumen") renderCharts();
     }
+
     function toggleTarjetaSelect() {
       const m = document.getElementById("mov-medio").value, sel = document.getElementById("mov-tarjeta");
       sel.disabled = m !== "Tarjeta de Crédito"; sel.required = m === "Tarjeta de Crédito"; if (sel.disabled) sel.value = "";
@@ -313,6 +358,21 @@
       return { ingresosMes, gastosMes, flujoMes, tcProy, tcTotalProy, enePend, catGastos, ahorroAcumulado };
     }
 
+    function renderCharts() {
+      if (typeof Chart === "undefined") return;
+      const r = calcResumen();
+      const labels = Object.keys(r.catGastos), vals = Object.values(r.catGastos);
+      const c1 = document.getElementById("chart-cat"), c2 = document.getElementById("chart-meta");
+      if (c1) {
+        if (chartCat) chartCat.destroy();
+        chartCat = new Chart(c1, { type: "doughnut", data: { labels: labels.length ? labels : ["Sin gastos"], datasets: [{ data: vals.length ? vals : [1], backgroundColor: ["#34d399","#38bdf8","#fbbf24","#fb7185","#818cf8","#a78bfa"] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { color: "#cbd5e1", boxWidth: 12 } } } } });
+      }
+      if (c2) {
+        if (chartMeta) chartMeta.destroy();
+        chartMeta = new Chart(c2, { type: "bar", data: { labels: ["Acumulado", "Meta 2027"], datasets: [{ data: [Math.round(r.ahorroAcumulado), Math.round(state.meta2027)], backgroundColor: ["#34d399", "#818cf8"] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: "#94a3b8" } }, y: { ticks: { color: "#94a3b8" } } } } });
+      }
+    }
+
     function renderResumen() {
       const r = calcResumen();
       document.getElementById("kpi-ahorro-total").textContent = fmt(r.ahorroAcumulado);
@@ -340,14 +400,7 @@
       if (r.enePend > 0) alertas.push(`📌 Pendiente enero: ${fmt(r.enePend)} (incluye coach S/ 650).`);
       alertas.push("ℹ️ Ripley: apoyo familiar hasta feb; cierre a tu cargo solo en mar.");
       document.getElementById("alertas-list").innerHTML = alertas.map(a => `<div>${a}</div>`).join("");
-
-      if (typeof Chart !== "undefined") {
-        const labels = Object.keys(r.catGastos), vals = Object.values(r.catGastos);
-        if (chartCat) chartCat.destroy();
-        chartCat = new Chart(document.getElementById("chart-cat"), { type: "doughnut", data: { labels: labels.length ? labels : ["Sin gastos"], datasets: [{ data: vals.length ? vals : [1], backgroundColor: ["#34d399","#38bdf8","#fbbf24","#fb7185","#818cf8","#a78bfa"] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { color: "#cbd5e1", boxWidth: 12 } } } } });
-        if (chartMeta) chartMeta.destroy();
-        chartMeta = new Chart(document.getElementById("chart-meta"), { type: "bar", data: { labels: ["Acumulado", "Meta 2027"], datasets: [{ data: [Math.round(r.ahorroAcumulado), Math.round(state.meta2027)], backgroundColor: ["#34d399", "#818cf8"] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: "#94a3b8" } }, y: { ticks: { color: "#94a3b8" } } } } });
-      }
+      renderCharts();
     }
 
     function renderIngresosYPlan() {
@@ -355,7 +408,7 @@
       document.getElementById("cfg-saldo").value = state.saldoInicial;
       document.getElementById("cfg-soaint").value = state.cierreEnero.soaint;
       document.getElementById("cfg-liq").value = state.cierreEnero.liquidacion;
-      document.getElementById("lista-ing-fortuitos").innerHTML = state.ingresosFortuitos.map(i => `<div class="item"><div class="row-between"><b>${i.nombre}</b><span class="emerald">${fmt(i.monto)}</span></div><div class="row-between kpi-sub"><span>${i.origen}</span><button class="btn-sm" onclick="editIngreso(${i.id})">Editar</button></div></div>`).join("");
+      document.getElementById("lista-ing-fortuitos").innerHTML = state.ingresosFortuitos.map(i => `<div class="item"><div class="row-between"><b>${i.nombre}</b><span class="emerald">${fmt(i.monto)}</span></div><div class="row-between kpi-sub"><span>${i.origen}</span><button type="button" class="btn-sm" onclick="editIngreso(${i.id})">Editar</button></div></div>`).join("");
       document.getElementById("lista-fijos").innerHTML = state.fijosMensuales.map(f => `<div class="item"><div class="row-between"><label><input type="checkbox" ${f.activo ? "checked" : ""} onchange="toggleFijo(${f.id})"/> ${f.nombre}</label><span class="rose">${fmt(f.monto)}</span></div></div>`).join("");
       document.getElementById("lista-plan-ene").innerHTML = state.planEnero.map(p => `<div class="item"><div class="row-between"><label><input type="checkbox" ${p.pagado ? "checked" : ""} onchange="togglePlanEne(${p.id})"/> ${p.nombre}</label><span class="amber">${fmt(p.monto)}</span></div></div>`).join("");
     }
@@ -366,7 +419,7 @@
     function renderMovimientos() {
       const f = document.getElementById("filtro-medio").value;
       const list = state.movimientos.filter(m => f === "todos" || m.medio === f).sort((a, b) => b.fecha.localeCompare(a.fecha));
-      document.getElementById("lista-movimientos").innerHTML = list.length ? list.map(m => `<div class="item"><div class="row-between"><b>${m.desc}</b><span class="${m.tipo === "ingreso" ? "emerald" : "rose"}">${m.tipo === "ingreso" ? "+" : "-"}${fmt(m.monto)}</span></div><div class="row-between kpi-sub"><span>${m.cat} · ${m.medio}${m.tarjeta ? " (" + m.tarjeta + ")" : ""}</span><button class="btn-sm btn-danger" onclick="delMov(${m.id})">✕</button></div></div>`).join("") : `<p class="muted">Sin movimientos aún.</p>`;
+      document.getElementById("lista-movimientos").innerHTML = list.length ? list.map(m => `<div class="item"><div class="row-between"><b>${m.desc}</b><span class="${m.tipo === "ingreso" ? "emerald" : "rose"}">${m.tipo === "ingreso" ? "+" : "-"}${fmt(m.monto)}</span></div><div class="row-between kpi-sub"><span>${m.cat} · ${m.medio}${m.tarjeta ? " (" + m.tarjeta + ")" : ""}</span><button type="button" class="btn-sm btn-danger" onclick="delMov(${m.id})">✕</button></div></div>`).join("") : `<p class="muted">Sin movimientos aún.</p>`;
     }
     function delMov(id) { state.movimientos = state.movimientos.filter(m => m.id !== id); save(); }
 
@@ -405,7 +458,7 @@
       state.ingresosFortuitos.push({ id: Date.now(), nombre: document.getElementById("ing-nombre").value, monto: parseFloat(document.getElementById("ing-monto").value) || 0, origen: document.getElementById("ing-origen").value, editable: document.getElementById("ing-editable").checked });
       e.target.reset(); save();
     });
-    document.getElementById("form-mov").addEventListener("submit", async e => {
+    document.getElementById("form-mov").addEventListener("submit", e => {
       e.preventDefault();
       const medio = document.getElementById("mov-medio").value, tarjeta = document.getElementById("mov-tarjeta").value;
       if (!medio || (medio === "Tarjeta de Crédito" && !tarjeta)) return alert("Completa el medio de pago.");
@@ -416,6 +469,12 @@
       e.preventDefault();
       state.recordatorios.push({ id: Date.now(), titulo: document.getElementById("rec-titulo").value, dia: parseInt(document.getElementById("rec-dia").value), monto: parseFloat(document.getElementById("rec-monto").value) || 0, hecho: false });
       e.target.reset(); save();
+    });
+
+    document.getElementById("bottom-nav").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab-btn");
+      if (!btn) return;
+      switchTab(btn.getAttribute("data-tab"));
     });
 
     function renderAll() { renderResumen(); renderIngresosYPlan(); renderMovimientos(); renderConciliacion(); renderRecordatorios(); }
