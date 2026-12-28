@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Mi Finanzas 2027 · v8</title>
+  <title>Mi Finanzas 2027 · v9</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
@@ -51,8 +51,13 @@
     details.month-fold summary { list-style:none; cursor:pointer; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; font-weight:700; font-size:13px; background:rgba(15,23,42,.8); }
     details.month-fold summary::-webkit-details-marker { display:none; }
     .fold-body { padding:12px; display:flex; flex-direction:column; gap:10px; }
-    .chip-mes { padding:3px 6px; font-size:10px; border-radius:8px; border:1px solid var(--border); background:var(--card-2); color:var(--muted); cursor:pointer; }
+    .chip-mes { padding:4px 7px; font-size:10px; border-radius:8px; border:1px solid var(--border); background:var(--card-2); color:var(--muted); cursor:pointer; }
     .chip-mes.on { background:var(--emerald); color:#020617; border-color:var(--emerald); font-weight:700; }
+    .chip-mes.on-indigo { background:var(--indigo); color:#fff; border-color:var(--indigo); font-weight:700; }
+    .banner-tc { border-radius:14px; padding:14px; border:1px solid var(--border); display:flex; flex-direction:column; gap:4px; }
+    .banner-tc.ok { background:rgba(6,78,59,.35); border-color:rgba(52,211,153,.45); }
+    .banner-tc.warn { background:rgba(120,53,15,.35); border-color:rgba(251,191,36,.45); }
+    .banner-tc.bad { background:rgba(127,29,29,.35); border-color:rgba(251,113,133,.45); }
     nav { position:fixed; left:0; right:0; bottom:0; z-index:999; background:rgba(2,6,23,.98); border-top:1px solid var(--border); display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); padding:6px 2px calc(10px + env(safe-area-inset-bottom)); touch-action:manipulation; }
     .tab-btn { background:transparent; border:0; color:var(--muted); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:10px; padding:6px 2px; min-height:44px; cursor:pointer; }
     .tab-btn.active { color:var(--emerald); font-weight:700; }
@@ -63,7 +68,7 @@
   <header>
     <div>
       <h1>Mi Finanzas <span>2027</span></h1>
-      <p id="sub-estado">RESUMEN · Bolsa Común · v8</p>
+      <p id="sub-estado">RESUMEN · Flujo Real · v9</p>
     </div>
     <div class="hdr-actions">
       <button type="button" class="btn-sm" onclick="exportJSON()">JSON</button>
@@ -72,23 +77,23 @@
   </header>
 
   <main>
-    <!-- RESUMEN GENERAL CONSOLIDADO + PLEGABLES POR MES -->
+    <!-- RESUMEN: SOLO LO REALMENTE INGRESADO / MARCADO -->
     <section id="tab-resumen" class="tab-panel is-active">
       <div class="grid-2">
         <div class="card">
-          <span class="kpi-label">1. Ingresos Totales</span>
+          <span class="kpi-label">1. Ingresos Recibidos</span>
           <span id="kpi-ing-total" class="kpi-val emerald">S/ 0.00</span>
-          <span class="kpi-sub">Liq + Soaint + Sueldos + Extras</span>
+          <span class="kpi-sub">Sueldos marcados + Extras</span>
         </div>
         <div class="card">
-          <span class="kpi-label">2. Gastos Totales</span>
+          <span class="kpi-label">2. Gastos Acumulados</span>
           <span id="kpi-gas-total" class="kpi-val rose">S/ 0.00</span>
-          <span class="kpi-sub">Fijos + TC/Ene + Movs</span>
+          <span class="kpi-sub">Fijos activos + Movs + TC</span>
         </div>
         <div class="card">
           <span class="kpi-label">3. Diferencia (Ing − Gas)</span>
           <span id="kpi-dif-total" class="kpi-val sky">S/ 0.00</span>
-          <span id="kpi-dif-estado" class="kpi-sub">Balance general</span>
+          <span id="kpi-dif-estado" class="kpi-sub">Flujo real acumulado</span>
         </div>
         <div class="card">
           <span class="kpi-label">4. Ahorro Destinado</span>
@@ -100,27 +105,26 @@
       <div class="card" style="border-color:rgba(52,211,153,.45);background:linear-gradient(135deg,#0f172a,#064e3b33);">
         <div class="row-between">
           <div>
-            <span class="kpi-label">Caja Libre (Ing − Gas − Ahorro)</span>
+            <span class="kpi-label">Caja Libre Real (Ing − Gas − Ahorro)</span>
             <div id="kpi-caja-libre" class="kpi-val emerald" style="font-size:22px;">S/ 0.00</div>
           </div>
-          <span id="kpi-tc-badge" class="badge warn">TC Mes: S/ 0.00</span>
+          <span id="kpi-tc-badge" class="badge ok">TC Pendiente: S/ 0.00</span>
         </div>
-        <span class="kpi-sub">Cuando registras un ahorro (programado o extra), se descuenta de la bolsa de ingresos para mostrar tu caja real.</span>
+        <span class="kpi-sub">El sueldo y el ahorro solo suman aquí cuando los marcas como ingresados/pasados en <b>Plan</b>.</span>
       </div>
 
-      <!-- Apartado de Meta de Ahorro + Aportes Independientes -->
       <div class="card">
         <div class="row-between">
           <h2>Meta de Ahorro 2027</h2>
           <span id="lbl-meta-pct" class="badge ok">0%</span>
         </div>
-        <div class="bar-bg"><div id="bar-meta" class="bar-fill" style="width:0%;background:var(--emerald);"></div></div>
+        <div class="bar-bg"><div id="bar-meta" class="bar-fill" style="width:0%;background:var(--indigo);"></div></div>
         <div class="row-between kpi-sub">
           <span id="lbl-meta-avance">S/ 0.00 ahorrados</span>
-          <span id="lbl-meta-objetivo">Meta: S/ 38,315.28</span>
+          <span id="lbl-meta-objetivo">Meta: S/ 16,426.80</span>
         </div>
         <div class="field-grid">
-          <div><label class="kpi-sub">Editar meta fin de año (S/)</label><input id="cfg-meta-total" type="number" step="0.01" /></div>
+          <div><label class="kpi-sub">Editar meta anual (S/)</label><input id="cfg-meta-total" type="number" step="0.01" /></div>
           <div style="display:flex;align-items:flex-end;"><button type="button" class="btn-primary btn-indigo" onclick="guardarMeta()">Actualizar Meta</button></div>
         </div>
         <form id="form-aporte-extra" style="display:flex;flex-direction:column;gap:8px;padding-top:6px;border-top:1px solid var(--border);">
@@ -136,59 +140,65 @@
       </div>
 
       <div class="card">
-        <div class="row-between">
-          <h2>Consolidado por Categoría</h2>
-          <span class="muted">Año completo</span>
-        </div>
+        <div class="row-between"><h2>Consolidado por Categoría</h2><span class="muted">Solo lo ejecutado</span></div>
         <div id="semaforo-consolidado" style="display:flex;flex-direction:column;gap:10px;"></div>
       </div>
 
       <div class="card">
-        <div class="row-between">
-          <h2>Resumen Mes a Mes (Plegables)</h2>
-          <span class="muted">Toca cada mes</span>
-        </div>
+        <div class="row-between"><h2>Resumen Mes a Mes (Plegables)</h2><span class="muted">Solo rubros activos del mes</span></div>
         <div id="plegables-meses" style="display:flex;flex-direction:column;gap:10px;"></div>
       </div>
 
       <div class="grid-charts" style="display:flex;flex-direction:column;gap:12px;">
         <div class="card"><h2>¿En qué se va el dinero?</h2><div class="chart-box"><canvas id="chart-cat"></canvas></div></div>
-        <div class="card"><h2>Meta 2027 (Ahorro vs Meta)</h2><div class="chart-box"><canvas id="chart-meta"></canvas></div></div>
+        <div class="card"><h2>Meta 2027 (Ahorro Real vs Meta)</h2><div class="chart-box"><canvas id="chart-meta"></canvas></div></div>
       </div>
     </section>
 
-    <!-- PLAN: INGRESOS, TOPES, GASTOS FIJOS POR MES, PAGOS ENERO -->
+    <!-- PLAN: SUELDO POR MES, AHORRO POR MES, INGRESOS EXTRAS, TOPES, FIJOS POR MES -->
     <section id="tab-ingresos" class="tab-panel">
       <div class="card">
-        <h2>Sueldo Fijo y Ahorro Programado</h2>
+        <h2>Sueldo Mensual y Ahorro Programado</h2>
         <div class="field-grid">
-          <div><label class="kpi-sub">Sueldo fijo mensual (S/)</label><input id="cfg-sueldo" type="number" step="0.01" /></div>
+          <div><label class="kpi-sub">Sueldo mensual neto (S/)</label><input id="cfg-sueldo" type="number" step="0.01" /></div>
           <div><label class="kpi-sub">% Ahorro mensual</label><input id="cfg-ahorro-pct" type="number" step="1" min="0" max="100" /></div>
         </div>
-        <div class="field-grid">
-          <div><label class="kpi-sub">Sueldo fijo activo desde mes</label><select id="cfg-sueldo-desde"></select></div>
-          <div><label class="kpi-sub">Saldo inicial ahorro (S/)</label><input id="cfg-saldo" type="number" step="0.01" /></div>
+        <div><label class="kpi-sub">Saldo inicial ahorro (S/)</label><input id="cfg-saldo" type="number" step="0.01" /></div>
+        <button type="button" class="btn-primary" onclick="guardarConfigBase()">Guardar Valores Base</button>
+
+        <div style="padding-top:8px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:6px;">
+          <span class="kpi-label">Marcar meses donde YA INGRESÓ el sueldo</span>
+          <div id="chips-sueldo-meses" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
         </div>
-        <button type="button" class="btn-primary" onclick="guardarConfigBase()">Guardar Sueldo y Ahorro</button>
+        <div style="padding-top:8px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:6px;">
+          <span class="kpi-label">Marcar meses donde YA DESTINASTE el ahorro (<span id="lbl-ahorro-mensual-ref">S/ 0.00</span>)</span>
+          <div id="chips-ahorro-meses" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+        </div>
       </div>
 
       <div class="card">
-        <div class="row-between"><h2>Cierre Enero (No recurrente)</h2><span class="badge warn">Solo Ene</span></div>
-        <div class="field-grid">
-          <div><label class="kpi-sub">Sueldo Soaint (fin dic)</label><input id="cfg-soaint" type="number" step="0.01" /></div>
-          <div><label class="kpi-sub">Liquidación (S/)</label><input id="cfg-liq" type="number" step="0.01" /></div>
-        </div>
-        <button type="button" class="btn-primary btn-sky" onclick="guardarCierreEnero()">Guardar Cierre Enero</button>
-      </div>
-
-      <div class="card">
-        <h2>Ingresos Extras (por mes)</h2>
+        <h2>Ingresos Extras (Soaint, Liquidación, Familia, Bonos…)</h2>
+        <p class="muted">Agrega aquí cualquier ingreso puntual mes a mes.</p>
         <form id="form-ing-extra" style="display:flex;flex-direction:column;gap:8px;">
           <div class="field-grid">
-            <input id="ing-nombre" type="text" placeholder="Ej. Bono / Venta" required />
+            <input id="ing-nombre" type="text" placeholder="Concepto (ej. Liquidación)" required />
             <input id="ing-monto" type="number" step="0.01" placeholder="Monto (S/)" required />
           </div>
-          <select id="ing-mes"></select>
+          <div class="field-grid">
+            <select id="ing-cat">
+              <option value="Bono en trabajo">Bono en trabajo</option>
+              <option value="Liquidación / Cierre">Liquidación / Cierre</option>
+              <option value="Familia">Familia</option>
+              <option value="Side project">Side project</option>
+              <option value="Otros ingresos">Otros ingresos</option>
+            </select>
+            <select id="ing-mes"></select>
+          </div>
+          <select id="ing-medio">
+            <option value="Transferencia">Transferencia</option>
+            <option value="Billetera digital (Yape/Plin)">Billetera digital (Yape/Plin)</option>
+            <option value="Efectivo">Efectivo</option>
+          </select>
           <button type="submit" class="btn-primary btn-indigo">+ Agregar Ingreso Extra</button>
         </form>
         <div id="lista-ing-extras" style="display:flex;flex-direction:column;gap:6px;"></div>
@@ -221,55 +231,52 @@
         </form>
         <div id="lista-fijos" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
-
-      <div class="card">
-        <h2>Pagos Enero (Tarjetas + Coach)</h2>
-        <p class="muted">Entran como gastos de enero; márcalos cuando estén pagados.</p>
-        <div id="lista-plan-ene" style="display:flex;flex-direction:column;gap:8px;"></div>
-      </div>
     </section>
 
-    <!-- MOVIMIENTOS -->
+    <!-- MOVIMIENTOS: INGRESOS/GASTOS DINÁMICOS + DEUDAS DE ENERO -->
     <section id="tab-movimientos" class="tab-panel">
       <div class="card">
         <h2>Registrar Gasto o Ingreso</h2>
         <form id="form-mov" style="display:flex;flex-direction:column;gap:8px;">
           <div class="field-grid">
-            <select id="mov-tipo"><option value="gasto">Gasto</option><option value="ingreso">Ingreso</option></select>
+            <select id="mov-tipo" onchange="actualizarFormMovTipo()">
+              <option value="gasto">Gasto</option>
+              <option value="ingreso">Ingreso</option>
+            </select>
             <input id="mov-monto" type="number" step="0.01" placeholder="Monto (S/)" required />
           </div>
           <div class="field-grid">
-            <select id="mov-cat">
-              <option value="Ocio">Ocio / Salidas</option><option value="Comida">Comida / Delivery</option>
-              <option value="Auto">Auto / Gasolina</option><option value="Hogar">Hogar</option>
-              <option value="Salud">Salud / Gym</option><option value="Deudas">Deudas / TC</option>
-              <option value="Imprevistos">Imprevistos</option><option value="Sueldo">Sueldo / Extra</option>
-            </select>
+            <select id="mov-cat"></select>
             <input id="mov-fecha" type="date" required />
           </div>
           <div class="field-grid">
-            <select id="mov-medio" required onchange="toggleTarjetaSelect()">
-              <option value="">Medio (obligatorio)</option>
-              <option value="Tarjeta de Crédito">Tarjeta de Crédito</option>
-              <option value="Yape">Yape</option><option value="Plin">Plin</option>
-              <option value="Transferencia">Transferencia</option><option value="Efectivo">Efectivo</option>
-            </select>
+            <select id="mov-medio" required onchange="toggleTarjetaSelect()"></select>
             <select id="mov-tarjeta" disabled>
               <option value="">¿Cuál tarjeta?</option>
-              <option value="BCP VISA Light">BCP VISA Light</option><option value="io">io</option>
-              <option value="Banco Ripley">Banco Ripley</option><option value="SIP">SIP</option>
+              <option value="BCP VISA Light">BCP VISA Light</option>
+              <option value="io">io</option>
+              <option value="Banco Ripley">Banco Ripley</option>
+              <option value="SIP">SIP</option>
+              <option value="Crédito Efectivo BCP">Crédito Efectivo BCP</option>
             </select>
           </div>
           <input id="mov-desc" type="text" placeholder="Descripción" required />
           <button class="btn-primary" type="submit">+ Guardar Movimiento</button>
         </form>
       </div>
+
+      <div class="card">
+        <h2>Deudas Iniciales de Enero (Tarjetas + Coach)</h2>
+        <p class="muted">Sincronizado con la pestaña <b>TC</b>. Márcalas aquí o en TC cuando las pagues.</p>
+        <div id="lista-mov-ene" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+
       <div class="card">
         <div class="row-between">
           <h2>Historial</h2>
           <select id="filtro-medio" style="width:auto;padding:6px 8px;font-size:11px;" onchange="renderMovimientos()">
             <option value="todos">Todos</option><option value="Tarjeta de Crédito">TC</option>
-            <option value="Yape">Yape</option><option value="Plin">Plin</option>
+            <option value="Billetera digital (Yape/Plin)">Yape/Plin</option>
             <option value="Transferencia">Transferencia</option><option value="Efectivo">Efectivo</option>
           </select>
         </div>
@@ -277,14 +284,20 @@
       </div>
     </section>
 
-    <!-- TARJETAS: PROYECCIÓN MES A MES + CONCILIACIÓN -->
+    <!-- TC: RESUMEN TOTAL + SEMÁFORO + CHECK DE PAGO POR TARJETA -->
     <section id="tab-tarjetas" class="tab-panel">
+      <div id="tc-banner" class="banner-tc ok">
+        <span class="kpi-label">Estado General de Tarjetas</span>
+        <div id="tc-banner-total" class="kpi-val emerald">S/ 0.00</div>
+        <span id="tc-banner-msg" class="kpi-sub">¡No tienes nada pendiente por pagar!</span>
+      </div>
+
       <div class="card">
         <div class="row-between">
-          <h2>Proyección TC Mes a Mes</h2>
+          <h2>Detalle y Pago por Tarjeta</h2>
           <select id="tc-mes-filtro" style="width:auto;padding:6px 10px;font-size:12px;" onchange="renderConciliacion()"></select>
         </div>
-        <p class="muted">Muestra cuánto se debe pagar por cada tarjeta según tus compras con TC en el mes elegido.</p>
+        <p class="muted">Combina tus compras con TC en Movimientos + las deudas iniciales de enero. Marca el check cuando pagues cada tarjeta.</p>
         <div id="lista-conciliacion" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
     </section>
@@ -330,20 +343,24 @@
   </nav>
 
   <script>
-    const KEY = "mi_finanzas_2027_standalone_v8";
+    const KEY = "mi_finanzas_2027_standalone_v9";
     const MESES = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
     const CATS = ["Ocio","Comida","Auto","Hogar","Salud","Ahorro"];
+    const CATS_GASTO = ["Ocio","Comida","Auto","Hogar","Salud","Deudas","Imprevistos"];
+    const CATS_INGRESO = ["Familia","Bono en trabajo","Side project","Liquidación / Cierre","Otros ingresos"];
+    const MEDIOS_GASTO = ["Tarjeta de Crédito","Billetera digital (Yape/Plin)","Transferencia","Efectivo"];
+    const MEDIOS_INGRESO = ["Transferencia","Billetera digital (Yape/Plin)","Efectivo"];
     const clone = (o) => JSON.parse(JSON.stringify(o));
 
     const DEFAULT = {
       sueldoBase: 4563.00,
-      sueldoDesdeMes: 2,
       ahorroPct: 30,
       saldoInicial: 0.00,
-      meta2027: 38315.28,
+      meta2027: 16426.80,
       mesActivo: 1,
       tcMesFiltro: 1,
-      cierreEnero: { soaint: 0.00, liquidacion: 0.00 },
+      sueldoMesesPagados: [],
+      ahorroMesesPagados: [],
       ingresosExtras: [],
       aportesAhorro: [],
       fijosMensuales: [
@@ -354,20 +371,21 @@
       ],
       topesCategoria: { Ocio: 450, Comida: 250, Auto: 850, Hogar: 400, Salud: 150, Ahorro: 1368.90 },
       planEnero: [
-        { id: 1, nombre: "Tarjeta SIP (03/01)", monto: 69.38, pagado: false },
-        { id: 2, nombre: "Banco Ripley tu parte (10/01)", monto: 66.62, pagado: false },
-        { id: 3, nombre: "Tarjeta io (12/01)", monto: 1889.75, pagado: false },
-        { id: 4, nombre: "Coach Gym & Dieta (único)", monto: 650.00, pagado: false },
-        { id: 5, nombre: "Crédito Efectivo BCP (15/01)", monto: 825.28, pagado: false },
-        { id: 6, nombre: "BCP VISA Light (20/01)", monto: 1996.82, pagado: false }
+        { id: 1, nombre: "Tarjeta SIP (03/01)", tarjeta: "SIP", diaPago: 3, monto: 69.38, pagado: false },
+        { id: 2, nombre: "Banco Ripley tu parte (10/01)", tarjeta: "Banco Ripley", diaPago: 10, monto: 66.62, pagado: false },
+        { id: 3, nombre: "Tarjeta io (12/01)", tarjeta: "io", diaPago: 12, monto: 1889.75, pagado: false },
+        { id: 4, nombre: "Coach Gym & Dieta (único)", tarjeta: "", diaPago: 15, monto: 650.00, pagado: false },
+        { id: 5, nombre: "Crédito Efectivo BCP (15/01)", tarjeta: "Crédito Efectivo BCP", diaPago: 15, monto: 825.28, pagado: false },
+        { id: 6, nombre: "BCP VISA Light (20/01)", tarjeta: "BCP VISA Light", diaPago: 20, monto: 1996.82, pagado: false }
       ],
-      eeccTarjetas: { "BCP VISA Light": 0, "io": 0, "Banco Ripley": 732.03, "SIP": 0 },
+      eeccTarjetas: { "BCP VISA Light": 0, "io": 0, "Banco Ripley": 0, "SIP": 0, "Crédito Efectivo BCP": 0 },
+      tcMesPagadas: {},
       movimientos: [],
       recordatorios: [
         { id: 1, titulo: "Pagar Tarjeta SIP", dia: 3, monto: 69.38, hecho: false },
-        { id: 2, titulo: "Pagar Banco Ripley", dia: 10, monto: 732.03, hecho: false },
+        { id: 2, titulo: "Pagar Banco Ripley", dia: 10, monto: 66.62, hecho: false },
         { id: 3, titulo: "Coach Gym & Dieta", dia: 15, monto: 650.00, hecho: false },
-        { id: 4, titulo: "Pagar BCP VISA Light", dia: 20, monto: 1854.13, hecho: false }
+        { id: 4, titulo: "Pagar BCP VISA Light", dia: 20, monto: 1996.82, hecho: false }
       ]
     };
 
@@ -386,7 +404,7 @@
     }
     function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} renderAll(); }
     function resetData() { if (confirm("¿Reiniciar a valores base?")) { state = clone(DEFAULT); save(); } }
-    function exportJSON() { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" })); a.download = "mi_finanzas_2027_v8.json"; a.click(); }
+    function exportJSON() { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" })); a.download = "mi_finanzas_2027_v9.json"; a.click(); }
 
     function switchTab(tab) {
       document.querySelectorAll("main > section.tab-panel").forEach(s => s.classList.remove("is-active"));
@@ -394,43 +412,55 @@
       if (el) el.classList.add("is-active");
       document.querySelectorAll("#bottom-nav .tab-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === tab));
       const sub = document.getElementById("sub-estado");
-      if (sub) sub.textContent = `${tab.toUpperCase()} · Bolsa Común · v8`;
+      if (sub) sub.textContent = `${tab.toUpperCase()} · Flujo Real · v9`;
       window.scrollTo(0, 0);
       if (tab === "resumen") renderCharts();
     }
 
     function calcMes(mes) {
       const m = Number(mes) || 1;
-      const cierre = m === 1 ? ((Number(state.cierreEnero?.soaint) || 0) + (Number(state.cierreEnero?.liquidacion) || 0)) : 0;
-      const sueldo = m >= (Number(state.sueldoDesdeMes) || 2) ? (Number(state.sueldoBase) || 0) : 0;
+      const sueldo = (state.sueldoMesesPagados || []).includes(m) ? (Number(state.sueldoBase) || 0) : 0;
       const extras = (state.ingresosExtras || []).filter(x => Number(x.mes) === m).reduce((a, b) => a + (Number(b.monto) || 0), 0);
       const movIng = (state.movimientos || []).filter(x => x.tipo === "ingreso" && getMesFromFecha(x.fecha) === m).reduce((a, b) => a + (Number(b.monto) || 0), 0);
-      const ingresos = cierre + sueldo + extras + movIng;
+      const ingresos = sueldo + extras + movIng;
 
-      const fijos = (state.fijosMensuales || []).filter(f => fijoAplicaEnMes(f, m)).reduce((a, b) => a + (Number(b.monto) || 0), 0);
+      const fijosMes = (state.fijosMensuales || []).filter(f => fijoAplicaEnMes(f, m));
+      const fijos = fijosMes.reduce((a, b) => a + (Number(b.monto) || 0), 0);
       const enePagos = m === 1 ? (state.planEnero || []).reduce((a, b) => a + (Number(b.monto) || 0), 0) : 0;
       const movGas = (state.movimientos || []).filter(x => x.tipo === "gasto" && getMesFromFecha(x.fecha) === m).reduce((a, b) => a + (Number(b.monto) || 0), 0);
       const gastos = fijos + enePagos + movGas;
 
-      const ahorroProg = m >= (Number(state.sueldoDesdeMes) || 2) ? Math.round(((sueldo * (Number(state.ahorroPct) || 0)) / 100) * 100) / 100 : 0;
+      const ahorroRef = Math.round(((Number(state.sueldoBase) || 0) * (Number(state.ahorroPct) || 0)) / 100 * 100) / 100;
+      const ahorroProg = (state.ahorroMesesPagados || []).includes(m) ? ahorroRef : 0;
       const ahorroExtra = (state.aportesAhorro || []).filter(a => Number(a.mes) === m).reduce((a, b) => a + (Number(b.monto) || 0), 0);
       const ahorro = ahorroProg + ahorroExtra;
 
       const porCat = { Ocio:0, Comida:0, Auto:0, Hogar:0, Salud:0, Ahorro: ahorro, Deudas: enePagos, Imprevistos: 0 };
-      (state.fijosMensuales || []).filter(f => fijoAplicaEnMes(f, m)).forEach(f => { porCat[f.cat] = (porCat[f.cat] || 0) + (Number(f.monto) || 0); });
-      (state.movimientos || []).filter(x => x.tipo === "gasto" && getMesFromFecha(x.fecha) === m).forEach(x => { porCat[x.cat] = (porCat[x.cat] || 0) + (Number(x.monto) || 0); });
+      const catsActivas = new Set();
+      fijosMes.forEach(f => { porCat[f.cat] = (porCat[f.cat] || 0) + (Number(f.monto) || 0); catsActivas.add(f.cat); });
+      (state.movimientos || []).filter(x => x.tipo === "gasto" && getMesFromFecha(x.fecha) === m).forEach(x => { porCat[x.cat] = (porCat[x.cat] || 0) + (Number(x.monto) || 0); if (x.monto > 0) catsActivas.add(x.cat); });
+      if (ahorro > 0) catsActivas.add("Ahorro");
 
-      const tc = { "BCP VISA Light": 0, "io": 0, "Banco Ripley": 0, "SIP": 0 };
+      const tc = { "BCP VISA Light": 0, "io": 0, "Banco Ripley": 0, "SIP": 0, "Crédito Efectivo BCP": 0 };
+      const tcPend = { "BCP VISA Light": 0, "io": 0, "Banco Ripley": 0, "SIP": 0, "Crédito Efectivo BCP": 0 };
       (state.movimientos || []).filter(x => x.tipo === "gasto" && x.medio === "Tarjeta de Crédito" && x.tarjeta && getMesFromFecha(x.fecha) === m).forEach(x => {
         tc[x.tarjeta] = (tc[x.tarjeta] || 0) + (Number(x.monto) || 0);
+        if (!state.tcMesPagadas?.[`${m}_${x.tarjeta}`]) tcPend[x.tarjeta] = (tcPend[x.tarjeta] || 0) + (Number(x.monto) || 0);
       });
+      if (m === 1) {
+        (state.planEnero || []).filter(p => p.tarjeta).forEach(p => {
+          tc[p.tarjeta] = (tc[p.tarjeta] || 0) + (Number(p.monto) || 0);
+          if (!p.pagado) tcPend[p.tarjeta] = (tcPend[p.tarjeta] || 0) + (Number(p.monto) || 0);
+        });
+      }
       const tcTotal = Object.values(tc).reduce((a, b) => a + b, 0);
+      const tcPendienteTotal = Object.values(tcPend).reduce((a, b) => a + b, 0);
 
-      return { mes: m, ingresos, gastos, dif: ingresos - gastos, ahorro, ahorroProg, ahorroExtra, cajaLibre: ingresos - gastos - ahorro, porCat, tc, tcTotal };
+      return { mes: m, ingresos, gastos, dif: ingresos - gastos, ahorro, ahorroProg, ahorroExtra, cajaLibre: ingresos - gastos - ahorro, porCat, catsActivas, tc, tcPend, tcTotal, tcPendienteTotal };
     }
 
     function calcGlobal() {
-      let ingresos = 0, gastos = 0, ahorro = Number(state.saldoInicial) || 0;
+      let ingresos = 0, gastos = 0, ahorro = Number(state.saldoInicial) || 0, tcPendTotal = 0;
       const porCat = { Ocio:0, Comida:0, Auto:0, Hogar:0, Salud:0, Ahorro:0, Deudas:0, Imprevistos:0 };
       const mesesData = [];
       for (let m = 1; m <= 12; m++) {
@@ -439,9 +469,10 @@
         ingresos += d.ingresos;
         gastos += d.gastos;
         ahorro += d.ahorro;
+        tcPendTotal += d.tcPendienteTotal;
         Object.keys(d.porCat).forEach(k => porCat[k] = (porCat[k] || 0) + (d.porCat[k] || 0));
       }
-      return { ingresos, gastos, dif: ingresos - gastos, ahorro, cajaLibre: ingresos - gastos - (ahorro - (Number(state.saldoInicial) || 0)), porCat, mesesData };
+      return { ingresos, gastos, dif: ingresos - gastos, ahorro, tcPendTotal, cajaLibre: ingresos - gastos - (ahorro - (Number(state.saldoInicial) || 0)), porCat, mesesData };
     }
 
     function renderCharts() {
@@ -456,26 +487,28 @@
         }
         if (c2) {
           if (chartMeta) chartMeta.destroy();
-          chartMeta = new Chart(c2, { type:"bar", data:{ labels:["Ahorrado","Meta 2027"], datasets:[{ data:[Math.round(g.ahorro), Math.round(state.meta2027)], backgroundColor:["#34d399","#818cf8"] }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ x:{ ticks:{ color:"#94a3b8" } }, y:{ ticks:{ color:"#94a3b8" } } } } });
+          chartMeta = new Chart(c2, { type:"bar", data:{ labels:["Ahorrado","Meta 2027"], datasets:[{ data:[Math.round(g.ahorro), Math.round(state.meta2027)], backgroundColor:["#818cf8","#34d399"] }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ x:{ ticks:{ color:"#94a3b8" } }, y:{ ticks:{ color:"#94a3b8" } } } } });
         }
       } catch (e) {}
     }
 
     function renderResumen() {
       const g = calcGlobal();
-      const mesActual = g.mesesData[(Number(state.mesActivo) || 1) - 1] || g.mesesData[0];
       document.getElementById("kpi-ing-total").textContent = fmt(g.ingresos);
       document.getElementById("kpi-gas-total").textContent = fmt(g.gastos);
       const difEl = document.getElementById("kpi-dif-total");
       difEl.textContent = fmt(g.dif);
       difEl.className = "kpi-val " + (g.dif >= 0 ? "sky" : "rose");
-      document.getElementById("kpi-dif-estado").textContent = g.dif >= 0 ? "Ingresos cubren gastos" : "Faltante proyectado";
+      document.getElementById("kpi-dif-estado").textContent = g.dif >= 0 ? "Flujo positivo" : "Faltante actual";
 
       const metaPct = state.meta2027 > 0 ? Math.min(100, (g.ahorro / state.meta2027) * 100) : 0;
       document.getElementById("kpi-aho-total").textContent = fmt(g.ahorro);
       document.getElementById("kpi-aho-pct").textContent = `${metaPct.toFixed(1)}% de ${fmt(state.meta2027)}`;
       document.getElementById("kpi-caja-libre").textContent = fmt(g.cajaLibre);
-      document.getElementById("kpi-tc-badge").textContent = `TC ${MESES[mesActual.mes-1]}: ${fmt(mesActual.tcTotal)}`;
+
+      const tcBadge = document.getElementById("kpi-tc-badge");
+      tcBadge.textContent = g.tcPendTotal > 0 ? `TC Pendiente: ${fmt(g.tcPendTotal)}` : "TC al día ✓";
+      tcBadge.className = "badge " + (g.tcPendTotal === 0 ? "ok" : g.tcPendTotal < 1500 ? "warn" : "bad");
 
       document.getElementById("lbl-meta-pct").textContent = `${metaPct.toFixed(1)}%`;
       document.getElementById("bar-meta").style.width = `${metaPct}%`;
@@ -484,9 +517,7 @@
       document.getElementById("cfg-meta-total").value = state.meta2027;
 
       const ahoMesSel = document.getElementById("aho-mes");
-      if (ahoMesSel && !ahoMesSel.options.length) {
-        ahoMesSel.innerHTML = MESES.map((l, i) => `<option value="${i+1}">${l} 2027</option>`).join("");
-      }
+      if (ahoMesSel && !ahoMesSel.options.length) ahoMesSel.innerHTML = MESES.map((l, i) => `<option value="${i+1}">${l} 2027</option>`).join("");
 
       document.getElementById("lista-aportes-ahorro").innerHTML = (state.aportesAhorro || []).map(a => `
         <div class="item"><div class="row-between"><b>${MESES[(Number(a.mes)||1)-1]} · ${a.nota || "Aporte extra"}</b><span class="emerald">+${fmt(a.monto)}</span></div>
@@ -505,14 +536,15 @@
 
       document.getElementById("plegables-meses").innerHTML = g.mesesData.map(d => {
         const openAttr = (d.mes === Number(state.mesActivo)) ? "open" : "";
-        const catRows = CATS.map(cat => {
+        const visibles = CATS.filter(cat => d.catsActivas.has(cat));
+        const catRows = visibles.length ? visibles.map(cat => {
           const val = d.porCat[cat] || 0;
           const tope = Number(state.topesCategoria[cat]) || 0;
           const ratio = tope > 0 ? val / tope : 0;
           const color = cat === "Ahorro" ? "var(--indigo)" : (ratio > 1 ? "var(--rose)" : ratio >= 0.8 ? "var(--amber)" : "var(--emerald)");
           return `<div style="font-size:11px;"><div class="row-between"><span>${cat}</span><span>${fmt(val)} / ${fmt(tope)}</span></div>
             <div class="bar-bg" style="height:6px;margin-top:2px;"><div class="bar-fill" style="width:${Math.min(100, ratio * 100)}%;background:${color};"></div></div></div>`;
-        }).join("");
+        }).join("") : `<div class="kpi-sub">Sin gastos fijos ni ahorros marcados en ${MESES[d.mes-1]}.</div>`;
         return `<details class="month-fold" ${openAttr}>
           <summary><span>${MESES[d.mes-1]} 2027</span><span class="${d.cajaLibre >= 0 ? "emerald" : "rose"}">Caja: ${fmt(d.cajaLibre)}</span></summary>
           <div class="fold-body">
@@ -520,7 +552,7 @@
               <div>Ingresos: <b class="emerald">${fmt(d.ingresos)}</b></div>
               <div>Gastos: <b class="rose">${fmt(d.gastos)}</b></div>
               <div>Ahorro: <b class="indigo">${fmt(d.ahorro)}</b></div>
-              <div>TC mes: <b class="amber">${fmt(d.tcTotal)}</b></div>
+              <div>TC Pend.: <b class="amber">${fmt(d.tcPendienteTotal)}</b></div>
             </div>
             <div style="display:flex;flex-direction:column;gap:6px;">${catRows}</div>
           </div>
@@ -535,18 +567,24 @@
       document.getElementById("cfg-sueldo").value = state.sueldoBase;
       document.getElementById("cfg-ahorro-pct").value = state.ahorroPct;
       document.getElementById("cfg-saldo").value = state.saldoInicial;
-      document.getElementById("cfg-soaint").value = state.cierreEnero.soaint;
-      document.getElementById("cfg-liq").value = state.cierreEnero.liquidacion;
+      const ahoRef = Math.round(((Number(state.sueldoBase) || 0) * (Number(state.ahorroPct) || 0)) / 100 * 100) / 100;
+      document.getElementById("lbl-ahorro-mensual-ref").textContent = fmt(ahoRef);
 
-      const sDesde = document.getElementById("cfg-sueldo-desde");
-      sDesde.innerHTML = MESES.map((l, i) => `<option value="${i+1}" ${i+1 === Number(state.sueldoDesdeMes) ? "selected" : ""}>${l} 2027</option>`).join("");
+      document.getElementById("chips-sueldo-meses").innerHTML = MESES.map((l, i) => {
+        const m = i + 1, on = (state.sueldoMesesPagados || []).includes(m);
+        return `<button type="button" class="chip-mes ${on ? "on" : ""}" onclick="toggleSueldoMes(${m})">${l}</button>`;
+      }).join("");
+      document.getElementById("chips-ahorro-meses").innerHTML = MESES.map((l, i) => {
+        const m = i + 1, on = (state.ahorroMesesPagados || []).includes(m);
+        return `<button type="button" class="chip-mes ${on ? "on-indigo" : ""}" onclick="toggleAhorroMes(${m})">${l}</button>`;
+      }).join("");
 
       const ingMes = document.getElementById("ing-mes");
       if (ingMes && !ingMes.options.length) ingMes.innerHTML = MESES.map((l, i) => `<option value="${i+1}">${l} 2027</option>`).join("");
 
       document.getElementById("lista-ing-extras").innerHTML = (state.ingresosExtras || []).map(x => `
-        <div class="item"><div class="row-between"><b>${x.nombre} (${MESES[(Number(x.mes)||1)-1]})</b><span class="emerald">${fmt(x.monto)}</span></div>
-        <button type="button" class="btn-sm btn-danger" style="align-self:flex-end;" onclick="delIngExtra(${x.id})">Eliminar</button></div>
+        <div class="item"><div class="row-between"><b>${x.nombre} (${MESES[(Number(x.mes)||1)-1]})</b><span class="emerald">+${fmt(x.monto)}</span></div>
+        <div class="row-between kpi-sub"><span>${x.cat || "Extra"} · ${x.medio || "Transferencia"}</span><button type="button" class="btn-sm btn-danger" onclick="delIngExtra(${x.id})">✕</button></div></div>
       `).join("") || `<p class="muted">Sin ingresos extras aún.</p>`;
 
       document.getElementById("cfg-topes-grid").innerHTML = Object.entries(state.topesCategoria).map(([cat, val]) =>
@@ -573,25 +611,18 @@
           <div style="display:flex;flex-wrap:wrap;gap:4px;">${chips}</div>
         </div>`;
       }).join("");
-
-      document.getElementById("lista-plan-ene").innerHTML = state.planEnero.map(p =>
-        `<div class="item"><div class="row-between"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" style="width:auto;" ${p.pagado ? "checked" : ""} onchange="togglePlanEne(${p.id})"/> <span style="${p.pagado ? "text-decoration:line-through;opacity:.6;" : ""}">${p.nombre}</span></label><span class="amber">${fmt(p.monto)}</span></div></div>`
-      ).join("");
     }
 
+    function toggleSueldoMes(m) { const s = new Set(state.sueldoMesesPagados || []); s.has(m) ? s.delete(m) : s.add(m); state.sueldoMesesPagados = Array.from(s).sort((a,b)=>a-b); save(); }
+    function toggleAhorroMes(m) { const s = new Set(state.ahorroMesesPagados || []); s.has(m) ? s.delete(m) : s.add(m); state.ahorroMesesPagados = Array.from(s).sort((a,b)=>a-b); save(); }
     function guardarMeta() { state.meta2027 = Math.max(0, parseFloat(document.getElementById("cfg-meta-total").value) || 0); save(); alert("Meta actualizada."); }
     function delAporte(id) { state.aportesAhorro = state.aportesAhorro.filter(a => a.id !== id); save(); }
     function guardarConfigBase() {
       state.sueldoBase = Math.max(0, parseFloat(document.getElementById("cfg-sueldo").value) || 0);
       state.ahorroPct = Math.min(100, Math.max(0, parseFloat(document.getElementById("cfg-ahorro-pct").value) || 0));
-      state.sueldoDesdeMes = parseInt(document.getElementById("cfg-sueldo-desde").value, 10) || 2;
       state.saldoInicial = Math.max(0, parseFloat(document.getElementById("cfg-saldo").value) || 0);
       state.topesCategoria.Ahorro = Math.round(((state.sueldoBase * state.ahorroPct) / 100) * 100) / 100;
-      save(); alert("Sueldo y ahorro guardados.");
-    }
-    function guardarCierreEnero() {
-      state.cierreEnero = { soaint: Math.max(0, parseFloat(document.getElementById("cfg-soaint").value) || 0), liquidacion: Math.max(0, parseFloat(document.getElementById("cfg-liq").value) || 0) };
-      save(); alert("Cierre de enero guardado.");
+      save(); alert("Valores base guardados.");
     }
     function delIngExtra(id) { state.ingresosExtras = state.ingresosExtras.filter(x => x.id !== id); save(); }
     function guardarTopes() { Object.keys(state.topesCategoria).forEach(cat => { const el = document.getElementById("tope-" + cat); if (el) state.topesCategoria[cat] = Math.max(0, parseFloat(el.value) || 0); }); save(); alert("Topes guardados."); }
@@ -601,15 +632,43 @@
     function editFijo(id) { const x = state.fijosMensuales.find(f => f.id === id); if (!x) return; const n = prompt("Nombre:", x.nombre); if (n === null) return; const m = parseFloat(prompt("Monto (S/):", x.monto)); if (isNaN(m)) return; x.nombre = n.trim() || x.nombre; x.monto = Math.max(0, m); save(); }
     function delFijo(id) { state.fijosMensuales = state.fijosMensuales.filter(f => f.id !== id); save(); }
     function togglePlanEne(id) { const x = state.planEnero.find(p => p.id === id); if (x) { x.pagado = !x.pagado; save(); } }
-    function toggleTarjetaSelect() { const m = document.getElementById("mov-medio").value, s = document.getElementById("mov-tarjeta"); s.disabled = m !== "Tarjeta de Crédito"; s.required = m === "Tarjeta de Crédito"; if (s.disabled) s.value = ""; }
+    function toggleTcPagada(mes, tc) {
+      if (!state.tcMesPagadas) state.tcMesPagadas = {};
+      const key = `${mes}_${tc}`;
+      state.tcMesPagadas[key] = !state.tcMesPagadas[key];
+      if (Number(mes) === 1) {
+        (state.planEnero || []).filter(p => p.tarjeta === tc).forEach(p => { p.pagado = state.tcMesPagadas[key]; });
+      }
+      save();
+    }
+
+    function actualizarFormMovTipo() {
+      const tipo = document.getElementById("mov-tipo").value;
+      const catSel = document.getElementById("mov-cat");
+      const medioSel = document.getElementById("mov-medio");
+      catSel.innerHTML = (tipo === "ingreso" ? CATS_INGRESO : CATS_GASTO).map(c => `<option value="${c}">${c}</option>`).join("");
+      const medios = tipo === "ingreso" ? MEDIOS_INGRESO : MEDIOS_GASTO;
+      medioSel.innerHTML = `<option value="">Medio (obligatorio)</option>` + medios.map(m => `<option value="${m}">${m}</option>`).join("");
+      toggleTarjetaSelect();
+    }
+    function toggleTarjetaSelect() {
+      const m = document.getElementById("mov-medio").value, s = document.getElementById("mov-tarjeta");
+      s.disabled = m !== "Tarjeta de Crédito";
+      s.required = m === "Tarjeta de Crédito";
+      if (s.disabled) s.value = "";
+    }
 
     function renderMovimientos() {
+      document.getElementById("lista-mov-ene").innerHTML = (state.planEnero || []).map(p =>
+        `<div class="item"><div class="row-between"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" style="width:auto;" ${p.pagado ? "checked" : ""} onchange="togglePlanEne(${p.id})"/> <span style="${p.pagado ? "text-decoration:line-through;opacity:.6;" : ""}">${p.nombre}</span></label><span class="${p.pagado ? "emerald" : "amber"}">${fmt(p.monto)}</span></div></div>`
+      ).join("");
+
       const f = document.getElementById("filtro-medio").value;
       const list = (state.movimientos || []).filter(m => f === "todos" || m.medio === f).sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
       document.getElementById("lista-movimientos").innerHTML = list.length ? list.map(m =>
         `<div class="item"><div class="row-between"><b>${m.desc}</b><span class="${m.tipo === "ingreso" ? "emerald" : "rose"}">${m.tipo === "ingreso" ? "+" : "-"}${fmt(m.monto)}</span></div>
         <div class="row-between kpi-sub"><span>${m.fecha} · ${m.cat} · ${m.medio}${m.tarjeta ? " (" + m.tarjeta + ")" : ""}</span><button type="button" class="btn-sm btn-danger" onclick="delMov(${m.id})">✕</button></div></div>`
-      ).join("") : `<p class="muted">Sin movimientos aún.</p>`;
+      ).join("") : `<p class="muted">Sin movimientos registrados aún.</p>`;
     }
     function delMov(id) { state.movimientos = state.movimientos.filter(m => m.id !== id); save(); }
 
@@ -619,12 +678,40 @@
       const mes = Number(sel?.value || state.tcMesFiltro || 1);
       state.tcMesFiltro = mes;
       const d = calcMes(mes);
+
+      const banner = document.getElementById("tc-banner");
+      const bTot = document.getElementById("tc-banner-total");
+      const bMsg = document.getElementById("tc-banner-msg");
+      if (d.tcPendienteTotal <= 0) {
+        banner.className = "banner-tc ok"; bTot.className = "kpi-val emerald";
+        bTot.textContent = "S/ 0.00"; bMsg.textContent = "¡No tienes nada pendiente por pagar este mes!";
+      } else if (d.tcPendienteTotal < 1500) {
+        banner.className = "banner-tc warn"; bTot.className = "kpi-val amber";
+        bTot.textContent = fmt(d.tcPendienteTotal); bMsg.textContent = `Pendiente de pago en ${MESES[mes-1]} (atención a tus fechas).`;
+      } else {
+        banner.className = "banner-tc bad"; bTot.className = "kpi-val rose";
+        bTot.textContent = fmt(d.tcPendienteTotal); bMsg.textContent = `Monto alto pendiente en ${MESES[mes-1]}. Prioriza tu pago.`;
+      }
+
       document.getElementById("lista-conciliacion").innerHTML = Object.keys(state.eeccTarjetas).map(tc => {
-        const proy = d.tc[tc] || 0, eecc = Number(state.eeccTarjetas[tc]) || 0;
+        const totalTc = d.tc[tc] || 0;
+        const pendTc = d.tcPend[tc] || 0;
+        const pagada = totalTc > 0 && pendTc <= 0;
+        const eecc = Number(state.eeccTarjetas[tc]) || 0;
         const compras = (state.movimientos || []).filter(m => m.tipo === "gasto" && m.medio === "Tarjeta de Crédito" && m.tarjeta === tc && getMesFromFecha(m.fecha) === mes);
-        const det = compras.length ? compras.map(c => `<div class="kpi-sub">• ${c.desc}: ${fmt(c.monto)}</div>`).join("") : `<div class="kpi-sub">Sin consumos en ${MESES[mes-1]}</div>`;
-        return `<div class="item"><div class="row-between"><b>${tc}</b><span class="amber">Proy ${MESES[mes-1]}: ${fmt(proy)}</span></div>${det}
-          <div class="row-between" style="padding-top:4px;border-top:1px solid var(--border);"><span class="kpi-sub">EECC (S/):</span><input type="number" step="0.01" style="width:120px;" value="${eecc}" onchange="updEECC('${tc}',this.value)"/><span class="kpi-sub">Dif: ${fmt(eecc - proy)}</span></div></div>`;
+        const enes = mes === 1 ? (state.planEnero || []).filter(p => p.tarjeta === tc) : [];
+        const det = [
+          ...enes.map(p => `<div class="kpi-sub">• ${p.nombre}: ${fmt(p.monto)} ${p.pagado ? "✓" : ""}</div>`),
+          ...compras.map(c => `<div class="kpi-sub">• ${c.desc}: ${fmt(c.monto)}</div>`)
+        ].join("") || `<div class="kpi-sub">Sin consumos en ${MESES[mes-1]}</div>`;
+        return `<div class="item">
+          <div class="row-between">
+            <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" style="width:auto;" ${pagada ? "checked" : ""} ${totalTc === 0 ? "disabled" : ""} onchange="toggleTcPagada(${mes},'${tc}')"/> <b style="${pagada ? "text-decoration:line-through;opacity:.65;" : ""}">${tc}</b></label>
+            <span class="${pagada || totalTc === 0 ? "emerald" : "amber"}">${pagada ? "Pagada" : fmt(pendTc)}</span>
+          </div>
+          ${det}
+          <div class="row-between" style="padding-top:4px;border-top:1px solid var(--border);"><span class="kpi-sub">EECC (S/):</span><input type="number" step="0.01" style="width:120px;" value="${eecc}" onchange="updEECC('${tc}',this.value)"/><span class="kpi-sub">Dif: ${fmt(eecc - totalTc)}</span></div>
+        </div>`;
       }).join("");
     }
     function updEECC(tc, v) { state.eeccTarjetas[tc] = Math.max(0, parseFloat(v) || 0); save(); }
@@ -658,7 +745,14 @@
     });
     document.getElementById("form-ing-extra").addEventListener("submit", e => {
       e.preventDefault();
-      state.ingresosExtras.push({ id: Date.now(), nombre: document.getElementById("ing-nombre").value.trim(), monto: Math.max(0, parseFloat(document.getElementById("ing-monto").value) || 0), mes: parseInt(document.getElementById("ing-mes").value, 10) || 1 });
+      state.ingresosExtras.push({
+        id: Date.now(),
+        nombre: document.getElementById("ing-nombre").value.trim(),
+        monto: Math.max(0, parseFloat(document.getElementById("ing-monto").value) || 0),
+        cat: document.getElementById("ing-cat").value,
+        mes: parseInt(document.getElementById("ing-mes").value, 10) || 1,
+        medio: document.getElementById("ing-medio").value
+      });
       e.target.reset(); save();
     });
     document.getElementById("form-fijo-nuevo").addEventListener("submit", e => {
@@ -673,7 +767,7 @@
       const medio = document.getElementById("mov-medio").value, tarjeta = document.getElementById("mov-tarjeta").value;
       if (!medio || (medio === "Tarjeta de Crédito" && !tarjeta)) return alert("Completa el medio de pago.");
       state.movimientos.push({ id: Date.now(), tipo: document.getElementById("mov-tipo").value, monto: Math.max(0, parseFloat(document.getElementById("mov-monto").value) || 0), cat: document.getElementById("mov-cat").value, fecha: document.getElementById("mov-fecha").value, medio, tarjeta, desc: document.getElementById("mov-desc").value.trim() });
-      e.target.reset(); toggleTarjetaSelect(); document.getElementById("mov-fecha").valueAsDate = new Date(); save(); switchTab("resumen");
+      e.target.reset(); actualizarFormMovTipo(); document.getElementById("mov-fecha").valueAsDate = new Date(); save(); switchTab("resumen");
     });
     document.getElementById("form-rec").addEventListener("submit", e => {
       e.preventDefault();
@@ -685,6 +779,7 @@
     function renderAll() {
       [renderResumen, renderPlan, renderMovimientos, renderConciliacion, renderRecordatorios].forEach(fn => { try { fn(); } catch (err) { console.error(err); } });
     }
+    actualizarFormMovTipo();
     document.getElementById("mov-fecha").valueAsDate = new Date();
     renderAll();
   </script>
