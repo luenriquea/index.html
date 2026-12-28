@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Mi Finanzas 2027 · v10</title>
+  <title>Mi Finanzas 2027 · v10.1</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
@@ -68,7 +68,7 @@
   <header>
     <div>
       <h1>Mi Finanzas <span>2027</span></h1>
-      <p id="sub-estado">RESUMEN · Flujo Real · v10</p>
+      <p id="sub-estado">RESUMEN · Flujo Real · v10.1</p>
     </div>
     <div class="hdr-actions">
       <button type="button" class="btn-sm" onclick="exportJSON()">JSON</button>
@@ -77,7 +77,6 @@
   </header>
 
   <main>
-    <!-- RESUMEN: SOLO LO REALMENTE INGRESADO / MARCADO -->
     <section id="tab-resumen" class="tab-panel is-active">
       <div class="grid-2">
         <div class="card">
@@ -129,7 +128,6 @@
       </div>
     </section>
 
-    <!-- PLAN: SUELDO POR MES, AHORRO POR MES, META 2027, INGRESOS EXTRAS, TOPES, FIJOS POR MES -->
     <section id="tab-ingresos" class="tab-panel">
       <div class="card">
         <h2>Sueldo Mensual y Ahorro Programado</h2>
@@ -149,6 +147,7 @@
           <div id="chips-ahorro-meses" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
         </div>
       </div>
+
       <div class="card">
         <div class="row-between">
           <h2>Meta de Ahorro 2027</h2>
@@ -178,6 +177,7 @@
         </form>
         <div id="lista-aportes-ahorro" style="display:flex;flex-direction:column;gap:6px;"></div>
       </div>
+
       <div class="card">
         <h2>Ingresos Extras (Soaint, Liquidación, Familia, Bonos…)</h2>
         <p class="muted">Agrega aquí cualquier ingreso puntual mes a mes.</p>
@@ -235,7 +235,6 @@
       </div>
     </section>
 
-    <!-- MOVIMIENTOS: INGRESOS/GASTOS DINÁMICOS + DEUDAS DE ENERO -->
     <section id="tab-movimientos" class="tab-panel">
       <div class="card">
         <h2>Registrar Gasto o Ingreso</h2>
@@ -286,7 +285,6 @@
       </div>
     </section>
 
-    <!-- TC: RESUMEN TOTAL + SEMÁFORO + CHECK DE PAGO POR TARJETA -->
     <section id="tab-tarjetas" class="tab-panel">
       <div id="tc-banner" class="banner-tc ok">
         <span class="kpi-label">Estado General de Tarjetas</span>
@@ -304,7 +302,6 @@
       </div>
     </section>
 
-    <!-- RECORDATORIOS -->
     <section id="tab-recordatorios" class="tab-panel">
       <div class="card">
         <div class="row-between"><h2>Recordatorios</h2><button type="button" class="btn-sm" style="background:var(--sky);color:#020617;border:0;" onclick="exportICS()">Apple (.ics)</button></div>
@@ -323,7 +320,6 @@
       </div>
     </section>
 
-    <!-- ASESOR -->
     <section id="tab-asesor" class="tab-panel">
       <div class="card">
         <h2>Asesor de Imprevistos y Escapadas</h2>
@@ -345,7 +341,7 @@
   </nav>
 
   <script>
-    const KEY = "mi_finanzas_2027_standalone_v10";
+    const KEY = "mi_finanzas_2027_standalone_v10_1";
     const MESES = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
     const CATS = ["Ocio","Comida","Auto","Hogar","Salud","Ahorro"];
     const CATS_GASTO = ["Ocio","Comida","Auto","Hogar","Salud","Deudas","Imprevistos"];
@@ -353,6 +349,8 @@
     const MEDIOS_GASTO = ["Tarjeta de Crédito","Billetera digital (Yape/Plin)","Transferencia","Efectivo"];
     const MEDIOS_INGRESO = ["Transferencia","Billetera digital (Yape/Plin)","Efectivo"];
     const clone = (o) => JSON.parse(JSON.stringify(o));
+    const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
 
     const DEFAULT = {
       sueldoBase: 4563.00,
@@ -361,9 +359,9 @@
       meta2027: 16426.80,
       mesActivo: 1,
       tcMesFiltro: 1,
-      sueldoMesesPagados: [], // Solo suma cuando el usuario marca el mes
-      ahorroMesesPagados: [], // Solo suma cuando el usuario marca el mes
-      metaMesesPagados: [],   // Meses marcados de aporte fijo según Meta ÷ 12
+      sueldoMesesPagados: [],
+      ahorroMesesPagados: [],
+      metaMesesPagados: [],
       ingresosExtras: [],
       aportesAhorro: [],
       fijosMensuales: [
@@ -407,15 +405,14 @@
     }
     function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} renderAll(); }
     function resetData() { if (confirm("¿Reiniciar a valores base?")) { state = clone(DEFAULT); save(); } }
-    function exportJSON() { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" })); a.download = "mi_finanzas_2027_v10.json"; a.click(); }
+    function exportJSON() { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" })); a.download = "mi_finanzas_2027_v10_1.json"; a.click(); }
 
     function switchTab(tab) {
       document.querySelectorAll("main > section.tab-panel").forEach(s => s.classList.remove("is-active"));
       const el = document.getElementById("tab-" + tab) || document.getElementById("tab-resumen");
       if (el) el.classList.add("is-active");
       document.querySelectorAll("#bottom-nav .tab-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === tab));
-      const sub = document.getElementById("sub-estado");
-      if (sub) sub.textContent = `${tab.toUpperCase()} · Flujo Real · v10`;
+      setText("sub-estado", `${tab.toUpperCase()} · Flujo Real · v10.1`);
       window.scrollTo(0, 0);
       if (tab === "resumen") renderCharts();
     }
@@ -497,46 +494,53 @@
       } catch (e) {}
     }
 
-    function renderResumen() {
-      const g = calcGlobal();
-      document.getElementById("kpi-ing-total").textContent = fmt(g.ingresos);
-      document.getElementById("kpi-gas-total").textContent = fmt(g.gastos);
-      const difEl = document.getElementById("kpi-dif-total");
-      difEl.textContent = fmt(g.dif);
-      difEl.className = "kpi-val " + (g.dif >= 0 ? "sky" : "rose");
-      document.getElementById("kpi-dif-estado").textContent = g.dif >= 0 ? "Flujo positivo" : "Faltante actual";
-
+    function renderMetaUI(g) {
       const metaPct = state.meta2027 > 0 ? Math.min(100, (g.ahorro / state.meta2027) * 100) : 0;
-      document.getElementById("kpi-aho-total").textContent = fmt(g.ahorro);
-      document.getElementById("kpi-aho-pct").textContent = `${metaPct.toFixed(1)}% de ${fmt(state.meta2027)}`;
-      document.getElementById("kpi-caja-libre").textContent = fmt(g.cajaLibre);
+      setText("lbl-meta-pct", `${metaPct.toFixed(1)}%`);
+      const bar = document.getElementById("bar-meta");
+      if (bar) bar.style.width = `${metaPct}%`;
+      setText("lbl-meta-avance", `${fmt(g.ahorro)} ahorrados`);
+      setText("lbl-meta-objetivo", `Meta: ${fmt(state.meta2027)}`);
+      setVal("cfg-meta-total", state.meta2027);
+      setText("lbl-meta-mensual-ref", fmt((Number(state.meta2027) || 0) / 12));
 
-      const tcBadge = document.getElementById("kpi-tc-badge");
-      tcBadge.textContent = g.tcPendTotal > 0 ? `TC Pendiente: ${fmt(g.tcPendTotal)}` : "TC al día ✓";
-      tcBadge.className = "badge " + (g.tcPendTotal === 0 ? "ok" : g.tcPendTotal < 1500 ? "warn" : "bad");
-
-      document.getElementById("lbl-meta-pct").textContent = `${metaPct.toFixed(1)}%`;
-      document.getElementById("bar-meta").style.width = `${metaPct}%`;
-      document.getElementById("lbl-meta-avance").textContent = `${fmt(g.ahorro)} ahorrados`;
-      document.getElementById("lbl-meta-objetivo").textContent = `Meta: ${fmt(state.meta2027)}`;
-      document.getElementById("cfg-meta-total").value = state.meta2027;
-
-      const ahoMesSel = document.getElementById("aho-mes");
-      if (ahoMesSel && !ahoMesSel.options.length) ahoMesSel.innerHTML = MESES.map((l, i) => `<option value="${i+1}">${l} 2027</option>`).join("");
-      const metaRefEl = document.getElementById("lbl-meta-mensual-ref");
-      if (metaRefEl) metaRefEl.textContent = fmt((Number(state.meta2027) || 0) / 12);
       const metaChipsEl = document.getElementById("chips-meta-meses");
       if (metaChipsEl) metaChipsEl.innerHTML = MESES.map((l, i) => {
         const m = i + 1, on = (state.metaMesesPagados || []).includes(m);
         return `<button type="button" class="chip-mes ${on ? "on-indigo" : ""}" onclick="toggleMetaMes(${m})">${l}</button>`;
       }).join("");
 
-      document.getElementById("lista-aportes-ahorro").innerHTML = (state.aportesAhorro || []).map(a => `
+      const ahoMesSel = document.getElementById("aho-mes");
+      if (ahoMesSel && !ahoMesSel.options.length) ahoMesSel.innerHTML = MESES.map((l, i) => `<option value="${i+1}">${l} 2027</option>`).join("");
+
+      const aportesEl = document.getElementById("lista-aportes-ahorro");
+      if (aportesEl) aportesEl.innerHTML = (state.aportesAhorro || []).map(a => `
         <div class="item"><div class="row-between"><b>${MESES[(Number(a.mes)||1)-1]} · ${a.nota || "Aporte extra"}</b><span class="emerald">+${fmt(a.monto)}</span></div>
         <div class="row-between kpi-sub"><span>Descontado de caja</span><button type="button" class="btn-sm btn-danger" onclick="delAporte(${a.id})">✕</button></div></div>
       `).join("") || `<p class="muted">Sin aportes extra registrados aún.</p>`;
+    }
 
-      document.getElementById("semaforo-consolidado").innerHTML = CATS.map(cat => {
+    function renderResumen() {
+      const g = calcGlobal();
+      setText("kpi-ing-total", fmt(g.ingresos));
+      setText("kpi-gas-total", fmt(g.gastos));
+      const difEl = document.getElementById("kpi-dif-total");
+      if (difEl) { difEl.textContent = fmt(g.dif); difEl.className = "kpi-val " + (g.dif >= 0 ? "sky" : "rose"); }
+      setText("kpi-dif-estado", g.dif >= 0 ? "Flujo positivo" : "Faltante actual");
+
+      const metaPct = state.meta2027 > 0 ? Math.min(100, (g.ahorro / state.meta2027) * 100) : 0;
+      setText("kpi-aho-total", fmt(g.ahorro));
+      setText("kpi-aho-pct", `${metaPct.toFixed(1)}% de ${fmt(state.meta2027)}`);
+      setText("kpi-caja-libre", fmt(g.cajaLibre));
+
+      const tcBadge = document.getElementById("kpi-tc-badge");
+      if (tcBadge) {
+        tcBadge.textContent = g.tcPendTotal > 0 ? `TC Pendiente: ${fmt(g.tcPendTotal)}` : "TC al día ✓";
+        tcBadge.className = "badge " + (g.tcPendTotal === 0 ? "ok" : g.tcPendTotal < 1500 ? "warn" : "bad");
+      }
+
+      const semEl = document.getElementById("semaforo-consolidado");
+      if (semEl) semEl.innerHTML = CATS.map(cat => {
         const total = g.porCat[cat] || 0;
         const topeAnual = (Number(state.topesCategoria[cat]) || 0) * 12;
         const ratio = topeAnual > 0 ? total / topeAnual : 0;
@@ -546,7 +550,8 @@
           <div class="bar-bg" style="margin:4px 0;"><div class="bar-fill" style="width:${Math.min(100, ratio * 100)}%;background:${color};"></div></div></div>`;
       }).join("");
 
-      document.getElementById("plegables-meses").innerHTML = g.mesesData.map(d => {
+      const plegEl = document.getElementById("plegables-meses");
+      if (plegEl) plegEl.innerHTML = g.mesesData.map(d => {
         const openAttr = (d.mes === Number(state.mesActivo)) ? "open" : "";
         const visibles = CATS.filter(cat => d.catsActivas.has(cat));
         const catRows = visibles.length ? visibles.map(cat => {
@@ -575,18 +580,22 @@
     }
 
     function renderPlan() {
+      const g = calcGlobal();
+      renderMetaUI(g);
       const mes = Number(state.mesActivo) || 1;
-      document.getElementById("cfg-sueldo").value = state.sueldoBase;
-      document.getElementById("cfg-ahorro-pct").value = state.ahorroPct;
-      document.getElementById("cfg-saldo").value = state.saldoInicial;
+      setVal("cfg-sueldo", state.sueldoBase);
+      setVal("cfg-ahorro-pct", state.ahorroPct);
+      setVal("cfg-saldo", state.saldoInicial);
       const ahoRef = Math.round(((Number(state.sueldoBase) || 0) * (Number(state.ahorroPct) || 0)) / 100 * 100) / 100;
-      document.getElementById("lbl-ahorro-mensual-ref").textContent = fmt(ahoRef);
+      setText("lbl-ahorro-mensual-ref", fmt(ahoRef));
 
-      document.getElementById("chips-sueldo-meses").innerHTML = MESES.map((l, i) => {
+      const sChips = document.getElementById("chips-sueldo-meses");
+      if (sChips) sChips.innerHTML = MESES.map((l, i) => {
         const m = i + 1, on = (state.sueldoMesesPagados || []).includes(m);
         return `<button type="button" class="chip-mes ${on ? "on" : ""}" onclick="toggleSueldoMes(${m})">${l}</button>`;
       }).join("");
-      document.getElementById("chips-ahorro-meses").innerHTML = MESES.map((l, i) => {
+      const aChips = document.getElementById("chips-ahorro-meses");
+      if (aChips) aChips.innerHTML = MESES.map((l, i) => {
         const m = i + 1, on = (state.ahorroMesesPagados || []).includes(m);
         return `<button type="button" class="chip-mes ${on ? "on-indigo" : ""}" onclick="toggleAhorroMes(${m})">${l}</button>`;
       }).join("");
@@ -594,19 +603,22 @@
       const ingMes = document.getElementById("ing-mes");
       if (ingMes && !ingMes.options.length) ingMes.innerHTML = MESES.map((l, i) => `<option value="${i+1}">${l} 2027</option>`).join("");
 
-      document.getElementById("lista-ing-extras").innerHTML = (state.ingresosExtras || []).map(x => `
+      const ingList = document.getElementById("lista-ing-extras");
+      if (ingList) ingList.innerHTML = (state.ingresosExtras || []).map(x => `
         <div class="item"><div class="row-between"><b>${x.nombre} (${MESES[(Number(x.mes)||1)-1]})</b><span class="emerald">+${fmt(x.monto)}</span></div>
         <div class="row-between kpi-sub"><span>${x.cat || "Extra"} · ${x.medio || "Transferencia"}</span><button type="button" class="btn-sm btn-danger" onclick="delIngExtra(${x.id})">✕</button></div></div>
       `).join("") || `<p class="muted">Sin ingresos extras aún.</p>`;
 
-      document.getElementById("cfg-topes-grid").innerHTML = Object.entries(state.topesCategoria).map(([cat, val]) =>
+      const topesGrid = document.getElementById("cfg-topes-grid");
+      if (topesGrid) topesGrid.innerHTML = Object.entries(state.topesCategoria).map(([cat, val]) =>
         `<div><label class="kpi-sub">${cat}</label><input id="tope-${cat}" type="number" step="0.01" value="${val}" /></div>`
       ).join("");
 
       const selMes = document.getElementById("cfg-mes-fijos");
-      selMes.innerHTML = MESES.map((l, i) => `<option value="${i+1}" ${i+1 === mes ? "selected" : ""}>${l} 2027</option>`).join("");
+      if (selMes) selMes.innerHTML = MESES.map((l, i) => `<option value="${i+1}" ${i+1 === mes ? "selected" : ""}>${l} 2027</option>`).join("");
 
-      document.getElementById("lista-fijos").innerHTML = state.fijosMensuales.map(f => {
+      const fijosList = document.getElementById("lista-fijos");
+      if (fijosList) fijosList.innerHTML = state.fijosMensuales.map(f => {
         const meses = Array.isArray(f.meses) ? f.meses : [1,2,3,4,5,6,7,8,9,10,11,12];
         const chips = MESES.map((l, i) => {
           const m = i + 1, on = meses.includes(m);
@@ -678,13 +690,15 @@
     }
 
     function renderMovimientos() {
-      document.getElementById("lista-mov-ene").innerHTML = (state.planEnero || []).map(p =>
+      const eneEl = document.getElementById("lista-mov-ene");
+      if (eneEl) eneEl.innerHTML = (state.planEnero || []).map(p =>
         `<div class="item"><div class="row-between"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" style="width:auto;" ${p.pagado ? "checked" : ""} onchange="togglePlanEne(${p.id})"/> <span style="${p.pagado ? "text-decoration:line-through;opacity:.6;" : ""}">${p.nombre}</span></label><span class="${p.pagado ? "emerald" : "amber"}">${fmt(p.monto)}</span></div></div>`
       ).join("");
 
-      const f = document.getElementById("filtro-medio").value;
+      const f = document.getElementById("filtro-medio")?.value || "todos";
       const list = (state.movimientos || []).filter(m => f === "todos" || m.medio === f).sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
-      document.getElementById("lista-movimientos").innerHTML = list.length ? list.map(m =>
+      const movEl = document.getElementById("lista-movimientos");
+      if (movEl) movEl.innerHTML = list.length ? list.map(m =>
         `<div class="item"><div class="row-between"><b>${m.desc}</b><span class="${m.tipo === "ingreso" ? "emerald" : "rose"}">${m.tipo === "ingreso" ? "+" : "-"}${fmt(m.monto)}</span></div>
         <div class="row-between kpi-sub"><span>${m.fecha} · ${m.cat} · ${m.medio}${m.tarjeta ? " (" + m.tarjeta + ")" : ""}</span><button type="button" class="btn-sm btn-danger" onclick="delMov(${m.id})">✕</button></div></div>`
       ).join("") : `<p class="muted">Sin movimientos registrados aún.</p>`;
@@ -701,18 +715,21 @@
       const banner = document.getElementById("tc-banner");
       const bTot = document.getElementById("tc-banner-total");
       const bMsg = document.getElementById("tc-banner-msg");
-      if (d.tcPendienteTotal <= 0) {
-        banner.className = "banner-tc ok"; bTot.className = "kpi-val emerald";
-        bTot.textContent = "S/ 0.00"; bMsg.textContent = "¡No tienes nada pendiente por pagar este mes!";
-      } else if (d.tcPendienteTotal < 1500) {
-        banner.className = "banner-tc warn"; bTot.className = "kpi-val amber";
-        bTot.textContent = fmt(d.tcPendienteTotal); bMsg.textContent = `Pendiente de pago en ${MESES[mes-1]} (atención a tus fechas).`;
-      } else {
-        banner.className = "banner-tc bad"; bTot.className = "kpi-val rose";
-        bTot.textContent = fmt(d.tcPendienteTotal); bMsg.textContent = `Monto alto pendiente en ${MESES[mes-1]}. Prioriza tu pago.`;
+      if (banner && bTot && bMsg) {
+        if (d.tcPendienteTotal <= 0) {
+          banner.className = "banner-tc ok"; bTot.className = "kpi-val emerald";
+          bTot.textContent = "S/ 0.00"; bMsg.textContent = "¡No tienes nada pendiente por pagar este mes!";
+        } else if (d.tcPendienteTotal < 1500) {
+          banner.className = "banner-tc warn"; bTot.className = "kpi-val amber";
+          bTot.textContent = fmt(d.tcPendienteTotal); bMsg.textContent = `Pendiente de pago en ${MESES[mes-1]} (atención a tus fechas).`;
+        } else {
+          banner.className = "banner-tc bad"; bTot.className = "kpi-val rose";
+          bTot.textContent = fmt(d.tcPendienteTotal); bMsg.textContent = `Monto alto pendiente en ${MESES[mes-1]}. Prioriza tu pago.`;
+        }
       }
 
-      document.getElementById("lista-conciliacion").innerHTML = Object.keys(state.eeccTarjetas).map(tc => {
+      const conEl = document.getElementById("lista-conciliacion");
+      if (conEl) conEl.innerHTML = Object.keys(state.eeccTarjetas).map(tc => {
         const totalTc = d.tc[tc] || 0;
         const pendTc = d.tcPend[tc] || 0;
         const pagada = totalTc > 0 && pendTc <= 0;
@@ -736,7 +753,8 @@
     function updEECC(tc, v) { state.eeccTarjetas[tc] = Math.max(0, parseFloat(v) || 0); save(); }
 
     function renderRecordatorios() {
-      document.getElementById("lista-recordatorios").innerHTML = (state.recordatorios || []).sort((a,b) => a.dia - b.dia).map(r =>
+      const recEl = document.getElementById("lista-recordatorios");
+      if (recEl) recEl.innerHTML = (state.recordatorios || []).sort((a,b) => a.dia - b.dia).map(r =>
         `<div class="item"><div class="row-between"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" style="width:auto;" ${r.hecho ? "checked" : ""} onchange="toggleRec(${r.id})"/> ${r.titulo} (Día ${r.dia})</label><span class="amber">${fmt(r.monto)}</span></div></div>`
       ).join("");
     }
