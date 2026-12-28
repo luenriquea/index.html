@@ -3,37 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Mi Finanzas 2027</title>
+  <title>Mi Finanzas 2027 · v5</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #020617;
-      --card: #0f172a;
-      --card-2: #1e293b;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --emerald: #34d399;
-      --sky: #38bdf8;
-      --amber: #fbbf24;
-      --rose: #fb7185;
-      --indigo: #818cf8;
+      --bg: #020617; --card: #0f172a; --card-2: #1e293b; --border: #334155;
+      --text: #f8fafc; --muted: #94a3b8; --emerald: #34d399; --sky: #38bdf8;
+      --amber: #fbbf24; --rose: #fb7185; --indigo: #818cf8;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      margin: 0; padding: 0; background: var(--bg); color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 14px; overflow-x: hidden;
-    }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 14px; overflow-x: hidden; }
     body { padding-bottom: 92px; }
-    header {
-      position: sticky; top: 0; z-index: 30;
-      background: rgba(2,6,23,.96); border-bottom: 1px solid var(--border);
-      padding: calc(10px + env(safe-area-inset-top)) 14px 12px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    }
+    header { position: sticky; top: 0; z-index: 30; background: rgba(2,6,23,.96); border-bottom: 1px solid var(--border); padding: calc(10px + env(safe-area-inset-top)) 14px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     header h1 { margin: 0; font-size: 16px; font-weight: 700; }
     header h1 span { color: var(--emerald); }
     header p { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
@@ -42,15 +23,10 @@
     .btn-sm { border: 1px solid var(--border); background: var(--card-2); color: var(--text); border-radius: 10px; padding: 6px 10px; font-size: 11px; font-weight: 600; cursor: pointer; }
     .btn-danger { background: #450a0a; border-color: #991b1b; color: #fecaca; }
     .btn-primary { width: 100%; border: 0; border-radius: 12px; padding: 11px 12px; font-weight: 700; font-size: 13px; cursor: pointer; color: #020617; background: var(--emerald); }
-    .btn-sky { background: var(--sky); }
-    .btn-amber { background: var(--amber); }
-    .btn-indigo { background: var(--indigo); color: #fff; }
+    .btn-sky { background: var(--sky); } .btn-amber { background: var(--amber); } .btn-indigo { background: var(--indigo); color: #fff; }
     main { max-width: 760px; margin: 0 auto; padding: 14px; }
-
-    /* Clave: solo la sección activa se muestra */
     .tab-panel { display: none !important; flex-direction: column; gap: 12px; }
     .tab-panel.is-active { display: flex !important; }
-
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
     .kpi-label { font-size: 10px; text-transform: uppercase; color: var(--muted); letter-spacing: .04em; }
@@ -73,18 +49,8 @@
     .chart-box { position: relative; height: 210px; width: 100%; }
     .sim-box { border-radius: 12px; padding: 12px; font-size: 12px; border: 1px solid var(--border); }
     .sim-box.hidden { display: none; }
-    nav {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 999;
-      background: rgba(2,6,23,.98); border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
-      padding: 6px 2px calc(10px + env(safe-area-inset-bottom));
-      touch-action: manipulation;
-    }
-    .tab-btn {
-      background: transparent; border: 0; color: var(--muted);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 2px; font-size: 10px; padding: 6px 2px; min-height: 44px; cursor: pointer;
-    }
+    nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 999; background: rgba(2,6,23,.98); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 6px 2px calc(10px + env(safe-area-inset-bottom)); touch-action: manipulation; }
+    .tab-btn { background: transparent; border: 0; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; padding: 6px 2px; min-height: 44px; cursor: pointer; }
     .tab-btn.active { color: var(--emerald); font-weight: 700; }
     @media (min-width: 700px) { .grid-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
   </style>
@@ -105,13 +71,25 @@
     <section id="tab-resumen" class="tab-panel is-active">
       <div class="grid-2">
         <div class="card"><span class="kpi-label">Ahorro Acumulado</span><span id="kpi-ahorro-total" class="kpi-val emerald">S/ 0.00</span><span id="kpi-meta-sub" class="kpi-sub">0%</span></div>
-        <div class="card"><span class="kpi-label">Flujo Mes</span><span id="kpi-flujo-mes" class="kpi-val sky">S/ 0.00</span><span id="kpi-flujo-sub" class="kpi-sub">Ing vs Gas</span></div>
+        <div class="card"><span class="kpi-label">Saldo Tras Enero</span><span id="kpi-flujo-mes" class="kpi-val sky">S/ 0.00</span><span id="kpi-flujo-sub" class="kpi-sub">Ing vs Compromisos</span></div>
         <div class="card"><span class="kpi-label">Proyección TC Mes</span><span id="kpi-tc-proy" class="kpi-val amber">S/ 0.00</span><span class="kpi-sub">Consumos TC</span></div>
         <div class="card"><span class="kpi-label">Pendiente Ene</span><span id="kpi-ene-pend" class="kpi-val rose">S/ 0.00</span><span class="kpi-sub">Tarjetas + Coach</span></div>
       </div>
 
       <div class="card">
-        <div class="row-between"><h2>Disponible y Topes por Categoría</h2><span class="muted">Editable</span></div>
+        <div class="row-between"><h2>Ahorro Proyectado Mes a Mes</h2><span id="badge-proy-mes" class="badge">Mes 1</span></div>
+        <div class="row-between" style="font-size:12px;">
+          <span>Aporte mensual fijo: <b id="lbl-ahorro-fijo">S/ 0.00</b></span>
+          <span>Acumulado proyectado: <b id="lbl-ahorro-proy" class="emerald">S/ 0.00</b></span>
+        </div>
+        <div class="field-grid">
+          <div><label class="kpi-sub">Mes proyectado (1-12)</label><input id="cfg-mes-proy" type="number" min="1" max="12" onchange="updMesProy(this.value)" /></div>
+          <div><label class="kpi-sub">Ahorro mensual fijo (S/)</label><input id="cfg-ahorro-fijo" type="number" step="0.01" onchange="updAhorroFijo(this.value)" /></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-between"><h2>Disponible y Topes por Categoría</h2><span class="muted">Editable en Plan</span></div>
         <div id="semaforo-categorias" style="display:flex;flex-direction:column;gap:10px;"></div>
       </div>
 
@@ -122,45 +100,50 @@
 
       <div class="grid-charts" style="display:flex;flex-direction:column;gap:12px;">
         <div class="card"><h2>¿En qué se va el dinero?</h2><div class="chart-box"><canvas id="chart-cat"></canvas></div></div>
-        <div class="card"><h2>Meta 2027 (Saldo vs Meta)</h2><div class="chart-box"><canvas id="chart-meta"></canvas></div></div>
+        <div class="card"><h2>Meta 2027 (Acumulado vs Meta)</h2><div class="chart-box"><canvas id="chart-meta"></canvas></div></div>
       </div>
     </section>
 
     <section id="tab-ingresos" class="tab-panel">
       <div class="card">
-        <h2>Sueldo Fijo y Saldo Base</h2>
+        <h2>Sueldo Fijo (desde fines de enero) y Ahorro Base</h2>
         <div class="field-grid">
-          <div><label class="kpi-sub">Sueldo neto (S/)</label><input id="cfg-sueldo" type="number" step="0.01" /></div>
-          <div><label class="kpi-sub">Saldo inicial (S/)</label><input id="cfg-saldo" type="number" step="0.01" /></div>
+          <div><label class="kpi-sub">Sueldo neto futuro (editable)</label><input id="cfg-sueldo" type="number" step="0.01" /></div>
+          <div><label class="kpi-sub">Ahorro acumulado inicial (S/)</label><input id="cfg-saldo" type="number" step="0.01" /></div>
         </div>
-        <button type="button" class="btn-primary" onclick="guardarConfigBase()">Actualizar Base</button>
+        <div class="field-grid">
+          <div><label class="kpi-sub">Ahorro mensual obligatorio (gasto fijo)</label><input id="cfg-ahorro-mensual" type="number" step="0.01" /></div>
+          <label class="kpi-sub" style="display:flex;align-items:center;gap:6px;padding-top:16px;"><input id="cfg-sueldo-activo" type="checkbox" style="width:auto;" /> Activar sueldo fijo</label>
+        </div>
+        <button type="button" class="btn-primary" onclick="guardarConfigBase()">Guardar Sueldo y Ahorro</button>
       </div>
 
       <div class="card">
-        <div class="row-between"><h2>Cierre Fortuito Enero</h2><span class="badge warn">No recurrente</span></div>
+        <div class="row-between"><h2>Ingresos Fortuitos de Enero</h2><span class="badge warn">Base de restas</span></div>
         <div class="field-grid">
           <div><label class="kpi-sub">Soaint (S/)</label><input id="cfg-soaint" type="number" step="0.01" /></div>
           <div><label class="kpi-sub">Liquidación (S/)</label><input id="cfg-liq" type="number" step="0.01" /></div>
         </div>
         <button type="button" class="btn-primary btn-sky" onclick="guardarCierreEnero()">Guardar Cierre Enero</button>
-      </div>
-
-      <div class="card">
-        <h2>Ingreso Fortuito / Variable</h2>
-        <form id="form-ing-fortuito" style="display:flex;flex-direction:column;gap:8px;">
+        <form id="form-ing-fortuito" style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">
           <div class="field-grid">
-            <input id="ing-nombre" type="text" placeholder="Nombre" required />
+            <input id="ing-nombre" type="text" placeholder="Otro ingreso fortuito" required />
             <input id="ing-monto" type="number" step="0.01" placeholder="Monto (S/)" required />
           </div>
-          <input id="ing-origen" type="text" placeholder="Origen o descripción" required />
-          <label class="kpi-sub"><input id="ing-editable" type="checkbox" checked /> Pendiente / editable</label>
-          <button class="btn-primary btn-indigo" type="submit">+ Registrar Ingreso</button>
+          <input id="ing-origen" type="text" placeholder="Origen o detalle" required />
+          <button class="btn-primary btn-indigo" type="submit">+ Agregar Ingreso Fortuito</button>
         </form>
         <div id="lista-ing-fortuitos" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
 
+      <div class="card">
+        <h2>Topes Mensuales por Categoría (S/)</h2>
+        <div id="cfg-topes-grid" class="field-grid"></div>
+        <button type="button" class="btn-primary btn-indigo" onclick="guardarTopes()">Guardar Topes</button>
+      </div>
+
       <div class="card"><h2>Gastos Fijos Mensuales</h2><div id="lista-fijos" style="display:flex;flex-direction:column;gap:8px;"></div></div>
-      <div class="card"><h2>Plan Enero (Tarjetas + Coach S/ 650)</h2><div id="lista-plan-ene" style="display:flex;flex-direction:column;gap:8px;"></div></div>
+      <div class="card"><h2>Pagos Proyectados Enero (se restan al cierre)</h2><div id="lista-plan-ene" style="display:flex;flex-direction:column;gap:8px;"></div></div>
     </section>
 
     <section id="tab-movimientos" class="tab-panel">
@@ -194,7 +177,6 @@
             </select>
           </div>
           <input id="mov-desc" type="text" placeholder="Descripción" required />
-          <label class="kpi-sub">Adjunto opcional: <input id="mov-archivo" type="file" accept="image/*,.pdf" /></label>
           <button class="btn-primary" type="submit">+ Guardar Movimiento</button>
         </form>
       </div>
@@ -259,14 +241,16 @@
   </nav>
 
   <script>
-    const KEY = "mi_finanzas_2027_standalone_v1";
+    const KEY = "mi_finanzas_2027_standalone_v3";
     const clone = (o) => JSON.parse(JSON.stringify(o));
     const DEFAULT = {
-      sueldoBase: 4563.00, saldoInicial: 4372.31, meta2027: 38315.28,
-      cierreEnero: { soaint: 2700.00, liquidacion: 3360.41 },
+      sueldoBase: 4563.00, sueldoActivo: false,
+      saldoInicial: 0.00, ahorroMensualFijo: 0.00, mesProyectado: 1,
+      meta2027: 38315.28,
+      cierreEnero: { soaint: 0.00, liquidacion: 0.00 },
       ingresosFortuitos: [
-        { id: 1, nombre: "Sueldo Fin de Año Soaint", monto: 2700.00, origen: "Cierre Soaint", editable: true },
-        { id: 2, nombre: "Liquidación Estimada", monto: 3360.41, origen: "Beneficios cierre", editable: true }
+        { id: 1, nombre: "Sueldo Fin de Año Soaint", monto: 0.00, origen: "Cierre Soaint" },
+        { id: 2, nombre: "Liquidación Estimada", monto: 0.00, origen: "Beneficios cierre" }
       ],
       fijosMensuales: [
         { id: 1, nombre: "Cuota VW Polo (familia)", monto: 800.00, cat: "Auto", activo: true },
@@ -295,36 +279,22 @@
     };
 
     let state;
-    try { state = JSON.parse(localStorage.getItem(KEY)) || clone(DEFAULT); } catch (e) { state = clone(DEFAULT); }
+    try { state = { ...clone(DEFAULT), ...(JSON.parse(localStorage.getItem(KEY)) || {}) }; } catch (e) { state = clone(DEFAULT); }
     let chartCat = null, chartMeta = null;
 
     function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} renderAll(); }
-    function resetData() { if (confirm("¿Reiniciar a los datos base?")) { state = clone(DEFAULT); save(); } }
+    function resetData() { if (confirm("¿Reiniciar a cero (sin sueldo activo ni cierre)?")) { state = clone(DEFAULT); save(); } }
     function exportJSON() { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" })); a.download = "mi_finanzas_2027.json"; a.click(); }
     const fmt = (n) => "S/ " + Number(n || 0).toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-    const TAB_LABELS = {
-      resumen: "Resumen",
-      ingresos: "Plan",
-      movimientos: "Movimientos",
-      tarjetas: "Tarjetas",
-      recordatorios: "Alertas",
-      asesor: "Asesor"
-    };
-
+    const TAB_LABELS = { resumen: "Resumen", ingresos: "Plan", movimientos: "Movimientos", tarjetas: "Tarjetas", recordatorios: "Alertas", asesor: "Asesor" };
     function switchTab(tab) {
       if (!TAB_LABELS[tab]) return;
       document.querySelectorAll("main > section.tab-panel").forEach(s => s.classList.remove("is-active"));
       const target = document.getElementById("tab-" + tab);
       if (target) target.classList.add("is-active");
-
-      document.querySelectorAll("#bottom-nav .tab-btn").forEach(b => {
-        b.classList.toggle("active", b.getAttribute("data-tab") === tab);
-      });
-
-      const sub = document.getElementById("sub-estado");
-      if (sub) sub.textContent = `${TAB_LABELS[tab]} · Ripley Mar · Meta S/ 38,315.28`;
-
+      document.querySelectorAll("#bottom-nav .tab-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === tab));
+      document.getElementById("sub-estado").textContent = `${TAB_LABELS[tab]} · Ripley Mar · Meta S/ 38,315.28`;
       window.scrollTo(0, 0);
       if (tab === "resumen") renderCharts();
     }
@@ -333,9 +303,26 @@
       const m = document.getElementById("mov-medio").value, sel = document.getElementById("mov-tarjeta");
       sel.disabled = m !== "Tarjeta de Crédito"; sel.required = m === "Tarjeta de Crédito"; if (sel.disabled) sel.value = "";
     }
-    function guardarConfigBase() { state.sueldoBase = parseFloat(document.getElementById("cfg-sueldo").value) || 0; state.saldoInicial = parseFloat(document.getElementById("cfg-saldo").value) || 0; save(); alert("Base actualizada."); }
+
+    function guardarConfigBase() {
+      state.sueldoBase = parseFloat(document.getElementById("cfg-sueldo").value) || 0;
+      state.saldoInicial = parseFloat(document.getElementById("cfg-saldo").value) || 0;
+      state.ahorroMensualFijo = Math.max(0, parseFloat(document.getElementById("cfg-ahorro-mensual").value) || 0);
+      state.sueldoActivo = Boolean(document.getElementById("cfg-sueldo-activo").checked);
+      save(); alert("Base actualizada.");
+    }
+    function updMesProy(v) { state.mesProyectado = Math.min(12, Math.max(1, parseInt(v) || 1)); save(); }
+    function updAhorroFijo(v) { state.ahorroMensualFijo = Math.max(0, parseFloat(v) || 0); save(); }
+    function guardarTopes() {
+      Object.keys(state.topesCategoria).forEach(cat => {
+        const el = document.getElementById("tope-" + cat);
+        if (el) state.topesCategoria[cat] = Math.max(0, parseFloat(el.value) || 0);
+      });
+      save(); alert("Topes guardados.");
+    }
     function guardarCierreEnero() {
-      const soaint = parseFloat(document.getElementById("cfg-soaint").value) || 0, liq = parseFloat(document.getElementById("cfg-liq").value) || 0;
+      const soaint = parseFloat(document.getElementById("cfg-soaint").value) || 0;
+      const liq = parseFloat(document.getElementById("cfg-liq").value) || 0;
       state.cierreEnero = { soaint, liquidacion: liq };
       if (state.ingresosFortuitos[0]) state.ingresosFortuitos[0].monto = soaint;
       if (state.ingresosFortuitos[1]) state.ingresosFortuitos[1].monto = liq;
@@ -344,18 +331,30 @@
 
     function calcResumen() {
       const fijos = state.fijosMensuales.filter(f => f.activo).reduce((a, b) => a + b.monto, 0);
+      const ahorroFijo = parseFloat(state.ahorroMensualFijo) || 0;
       const movIng = state.movimientos.filter(m => m.tipo === "ingreso").reduce((a, b) => a + b.monto, 0);
       const movGas = state.movimientos.filter(m => m.tipo === "gasto").reduce((a, b) => a + b.monto, 0);
-      const ingresosMes = state.sueldoBase + movIng, gastosMes = fijos + movGas, flujoMes = ingresosMes - gastosMes;
+      const fortuitosExtra = state.ingresosFortuitos.slice(2).reduce((a, b) => a + (parseFloat(b.monto) || 0), 0);
+      const cierre = (parseFloat(state.cierreEnero.soaint) || 0) + (parseFloat(state.cierreEnero.liquidacion) || 0) + fortuitosExtra;
+      const sueldoEfectivo = state.sueldoActivo ? (parseFloat(state.sueldoBase) || 0) : 0;
+      const enePend = state.planEnero.filter(p => !p.pagado).reduce((a, b) => a + b.monto, 0);
+
+      const ingresosMes = sueldoEfectivo + cierre + movIng;
+      const compromisosMes = fijos + ahorroFijo + movGas + enePend;
+      const saldoTrasEnero = ingresosMes - compromisosMes;
+
       const tcProy = { "BCP VISA Light": 0, "io": 0, "Banco Ripley": 0, "SIP": 0 };
       state.movimientos.filter(m => m.tipo === "gasto" && m.medio === "Tarjeta de Crédito" && m.tarjeta).forEach(m => tcProy[m.tarjeta] = (tcProy[m.tarjeta] || 0) + m.monto);
       const tcTotalProy = Object.values(tcProy).reduce((a, b) => a + b, 0);
-      const enePend = state.planEnero.filter(p => !p.pagado).reduce((a, b) => a + b.monto, 0);
+
       const catGastos = {};
       state.fijosMensuales.filter(f => f.activo).forEach(f => catGastos[f.cat] = (catGastos[f.cat] || 0) + f.monto);
       state.movimientos.filter(m => m.tipo === "gasto").forEach(m => catGastos[m.cat] = (catGastos[m.cat] || 0) + m.monto);
-      const ahorroAcumulado = Math.max(0, state.saldoInicial + (flujoMes > 0 ? flujoMes : 0));
-      return { ingresosMes, gastosMes, flujoMes, tcProy, tcTotalProy, enePend, catGastos, ahorroAcumulado };
+
+      const ahorroAcumulado = Math.max(0, (parseFloat(state.saldoInicial) || 0) + (saldoTrasEnero > 0 ? saldoTrasEnero : 0));
+      const ahorroProyectado = (parseFloat(state.saldoInicial) || 0) + ahorroFijo * (parseInt(state.mesProyectado) || 1);
+
+      return { ingresosMes, compromisosMes, saldoTrasEnero, tcProy, tcTotalProy, enePend, catGastos, ahorroAcumulado, ahorroProyectado, ahorroFijo };
     }
 
     function renderCharts() {
@@ -369,7 +368,7 @@
       }
       if (c2) {
         if (chartMeta) chartMeta.destroy();
-        chartMeta = new Chart(c2, { type: "bar", data: { labels: ["Acumulado", "Meta 2027"], datasets: [{ data: [Math.round(r.ahorroAcumulado), Math.round(state.meta2027)], backgroundColor: ["#34d399", "#818cf8"] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: "#94a3b8" } }, y: { ticks: { color: "#94a3b8" } } } } });
+        chartMeta = new Chart(c2, { type: "bar", data: { labels: ["Real", "Proyectado", "Meta 2027"], datasets: [{ data: [Math.round(r.ahorroAcumulado), Math.round(r.ahorroProyectado), Math.round(state.meta2027)], backgroundColor: ["#34d399", "#38bdf8", "#818cf8"] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: "#94a3b8" } }, y: { ticks: { color: "#94a3b8" } } } } });
       }
     }
 
@@ -377,10 +376,16 @@
       const r = calcResumen();
       document.getElementById("kpi-ahorro-total").textContent = fmt(r.ahorroAcumulado);
       document.getElementById("kpi-meta-sub").textContent = `${Math.min(100, (r.ahorroAcumulado / state.meta2027) * 100).toFixed(1)}% de ${fmt(state.meta2027)}`;
-      document.getElementById("kpi-flujo-mes").textContent = fmt(r.flujoMes);
-      document.getElementById("kpi-flujo-sub").textContent = `${fmt(r.ingresosMes)} vs ${fmt(r.gastosMes)}`;
+      document.getElementById("kpi-flujo-mes").textContent = fmt(r.saldoTrasEnero);
+      document.getElementById("kpi-flujo-sub").textContent = `${fmt(r.ingresosMes)} vs ${fmt(r.compromisosMes)}`;
       document.getElementById("kpi-tc-proy").textContent = fmt(r.tcTotalProy);
       document.getElementById("kpi-ene-pend").textContent = fmt(r.enePend);
+
+      document.getElementById("badge-proy-mes").textContent = `Mes ${state.mesProyectado}`;
+      document.getElementById("lbl-ahorro-fijo").textContent = fmt(r.ahorroFijo);
+      document.getElementById("lbl-ahorro-proy").textContent = fmt(r.ahorroProyectado);
+      document.getElementById("cfg-mes-proy").value = state.mesProyectado;
+      document.getElementById("cfg-ahorro-fijo").value = state.ahorroMensualFijo;
 
       document.getElementById("semaforo-categorias").innerHTML = Object.entries(state.topesCategoria).map(([cat, tope]) => {
         const g = r.catGastos[cat] || 0, ratio = tope > 0 ? g / tope : 0, disp = tope - g;
@@ -392,12 +397,8 @@
       }).join("");
 
       const alertas = [];
-      Object.entries(state.topesCategoria).forEach(([cat, tope]) => {
-        const g = r.catGastos[cat] || 0;
-        if (g > tope && g <= tope * 1.15) alertas.push(`🟡 ${cat} pasó por poco: soltura puntual si compensas el próximo mes.`);
-        else if (g > tope * 1.15) alertas.push(`🔴 ${cat} superó el tope (${fmt(g)} vs ${fmt(tope)}).`);
-      });
-      if (r.enePend > 0) alertas.push(`📌 Pendiente enero: ${fmt(r.enePend)} (incluye coach S/ 650).`);
+      if (!state.sueldoActivo) alertas.push(`⏳ Sueldo fijo (${fmt(state.sueldoBase)}) apagado en enero; el cálculo usa ingresos fortuitos.`);
+      if (r.saldoTrasEnero < 0) alertas.push(`🔴 Faltante proyectado tras restar pagos de enero: ${fmt(r.saldoTrasEnero)}.`);
       alertas.push("ℹ️ Ripley: apoyo familiar hasta feb; cierre a tu cargo solo en mar.");
       document.getElementById("alertas-list").innerHTML = alertas.map(a => `<div>${a}</div>`).join("");
       renderCharts();
@@ -406,13 +407,16 @@
     function renderIngresosYPlan() {
       document.getElementById("cfg-sueldo").value = state.sueldoBase;
       document.getElementById("cfg-saldo").value = state.saldoInicial;
+      document.getElementById("cfg-ahorro-mensual").value = state.ahorroMensualFijo;
+      document.getElementById("cfg-sueldo-activo").checked = Boolean(state.sueldoActivo);
       document.getElementById("cfg-soaint").value = state.cierreEnero.soaint;
       document.getElementById("cfg-liq").value = state.cierreEnero.liquidacion;
+      document.getElementById("cfg-topes-grid").innerHTML = Object.entries(state.topesCategoria).map(([cat, val]) => `<div><label class="kpi-sub">${cat}</label><input id="tope-${cat}" type="number" step="0.01" value="${val}" /></div>`).join("");
       document.getElementById("lista-ing-fortuitos").innerHTML = state.ingresosFortuitos.map(i => `<div class="item"><div class="row-between"><b>${i.nombre}</b><span class="emerald">${fmt(i.monto)}</span></div><div class="row-between kpi-sub"><span>${i.origen}</span><button type="button" class="btn-sm" onclick="editIngreso(${i.id})">Editar</button></div></div>`).join("");
       document.getElementById("lista-fijos").innerHTML = state.fijosMensuales.map(f => `<div class="item"><div class="row-between"><label><input type="checkbox" ${f.activo ? "checked" : ""} onchange="toggleFijo(${f.id})"/> ${f.nombre}</label><span class="rose">${fmt(f.monto)}</span></div></div>`).join("");
       document.getElementById("lista-plan-ene").innerHTML = state.planEnero.map(p => `<div class="item"><div class="row-between"><label><input type="checkbox" ${p.pagado ? "checked" : ""} onchange="togglePlanEne(${p.id})"/> ${p.nombre}</label><span class="amber">${fmt(p.monto)}</span></div></div>`).join("");
     }
-    function editIngreso(id) { const x = state.ingresosFortuitos.find(i => i.id === id); if (!x) return; const v = parseFloat(prompt("Nuevo monto (S/):", x.monto)); if (!isNaN(v)) { x.monto = v; save(); } }
+    function editIngreso(id) { const x = state.ingresosFortuitos.find(i => i.id === id); if (!x) return; const v = parseFloat(prompt("Nuevo monto (S/):", x.monto)); if (!isNaN(v)) { x.monto = v; if (id === 1) state.cierreEnero.soaint = v; if (id === 2) state.cierreEnero.liquidacion = v; save(); } }
     function toggleFijo(id) { const x = state.fijosMensuales.find(f => f.id === id); if (x) { x.activo = !x.activo; save(); } }
     function togglePlanEne(id) { const x = state.planEnero.find(p => p.id === id); if (x) { x.pagado = !x.pagado; save(); } }
 
@@ -447,15 +451,15 @@
       const nom = document.getElementById("sim-nombre").value || "Imprevisto", m = parseFloat(document.getElementById("sim-monto").value);
       const box = document.getElementById("sim-resultado");
       if (isNaN(m) || m <= 0) return alert("Monto inválido.");
-      const { flujoMes } = calcResumen(), rest = flujoMes - m;
-      box.className = "sim-box " + (m <= flujoMes * .25 ? "badge ok" : m <= flujoMes * .75 ? "badge warn" : "badge bad");
+      const { saldoTrasEnero } = calcResumen(), rest = saldoTrasEnero - m;
+      box.className = "sim-box " + (m <= Math.max(0, saldoTrasEnero) * .25 ? "badge ok" : m <= Math.max(0, saldoTrasEnero) * .75 ? "badge warn" : "badge bad");
       box.style.whiteSpace = "normal";
-      box.innerHTML = `<b>${nom} (${fmt(m)})</b>: flujo restante estimado ${fmt(rest)}.`;
+      box.innerHTML = `<b>${nom} (${fmt(m)})</b>: saldo estimado tras enero ${fmt(rest)}.`;
     }
 
     document.getElementById("form-ing-fortuito").addEventListener("submit", e => {
       e.preventDefault();
-      state.ingresosFortuitos.push({ id: Date.now(), nombre: document.getElementById("ing-nombre").value, monto: parseFloat(document.getElementById("ing-monto").value) || 0, origen: document.getElementById("ing-origen").value, editable: document.getElementById("ing-editable").checked });
+      state.ingresosFortuitos.push({ id: Date.now(), nombre: document.getElementById("ing-nombre").value, monto: parseFloat(document.getElementById("ing-monto").value) || 0, origen: document.getElementById("ing-origen").value });
       e.target.reset(); save();
     });
     document.getElementById("form-mov").addEventListener("submit", e => {
@@ -470,11 +474,9 @@
       state.recordatorios.push({ id: Date.now(), titulo: document.getElementById("rec-titulo").value, dia: parseInt(document.getElementById("rec-dia").value), monto: parseFloat(document.getElementById("rec-monto").value) || 0, hecho: false });
       e.target.reset(); save();
     });
-
     document.getElementById("bottom-nav").addEventListener("click", (e) => {
       const btn = e.target.closest(".tab-btn");
-      if (!btn) return;
-      switchTab(btn.getAttribute("data-tab"));
+      if (btn) switchTab(btn.getAttribute("data-tab"));
     });
 
     function renderAll() { renderResumen(); renderIngresosYPlan(); renderMovimientos(); renderConciliacion(); renderRecordatorios(); }
